@@ -730,6 +730,16 @@
   <div class="row"><label>Address</label><span class="val">skyboard.local</span></div>
   <div class="sub" style="margin:0">On your phone use <b>Share → Add to Home Screen</b> (iPhone) or <b>⋮ → Add to Home screen</b> (Android) for a SkyBoard app icon.</div>
 </section>
+<section id="unlocksec">
+  <h2>Unlock the full SkyBoard</h2>
+  <span class="lead" id="ulead">Adds the ceiling map, Real sky, the Spotter board, the Spotter's Book and automatic updates.
+    Type the code from your receipt.</span>
+  <div class="addrow" id="urow"><input type="text" id="ucode" placeholder="e.g. SKY-7KQ2-M9XD-4HTR" autocapitalize="characters"
+    autocomplete="off" spellcheck="false"><button class="go" id="ugo">Unlock</button></div>
+  <div class="sub" id="umsg" style="margin:8px 0 0"></div>
+  <a class="btn" id="ubuy" href="https://www.studiostrata.uk/flight_deck/board" target="_blank"
+    style="margin-top:10px;text-align:center;text-decoration:none">Get an unlock code</a>
+</section>
 <section>
   <h2>Software</h2>
   <div class="row"><label>On this SkyBoard</label><span class="val" id="ver">–</span></div>
@@ -1559,6 +1569,28 @@ function paintHero(t, name) {
 }
 // ---- 1.28 updates: show what's on the board and what's new; nothing installs until someone taps Install
 const UPD = { app: null, liv: null };
+async function loadUnlock() {
+  try {
+    const v = await (await fetch(base(targets()[0]) + "/api/version")).json();
+    const done = !!v.licence;
+    $("urow").style.display = $("ubuy").style.display = done ? "none" : "";
+    $("ulead").textContent = done ? (v.edition === "full" ? "This SkyBoard is unlocked - " + v.licence + ". Thank you!"
+      : "Unlocked as " + v.licence + " - the full SkyBoard is downloading. It restarts by itself when it's ready.")
+      : $("ulead").textContent;
+  } catch (e) {}
+}
+async function unlockNow() {
+  const code = $("ucode").value.trim();
+  if (!code) { $("umsg").textContent = "Type the code from your receipt first."; return; }
+  $("ugo").disabled = true; $("umsg").textContent = "Checking your code…";
+  try {
+    const r = await (await fetch(base(targets()[0]) + "/api/unlock", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code }) })).json();
+    $("umsg").textContent = r.ok ? r.note : (r.locked ? "Kid mode is on - unlock it first." : r.error || "That didn't work - try again.");
+    if (r.ok) { $("ucode").value = ""; loadUnlock(); }
+  } catch (e) { $("umsg").textContent = "Couldn't reach the SkyBoard - is it switched on?"; }
+  $("ugo").disabled = false;
+}
 async function postOne(path) { return (await fetch(base(targets()[0]) + path, { method: "POST" })).json(); }
 async function checkUpdates(loud) {
   if (loud) { $("upmsg").textContent = "Checking…"; $("livsync").textContent = "Checking…"; }
@@ -1771,6 +1803,8 @@ showTab(firstTab);
   $("kreset").onclick = () => { S.ceiling_corners = [0, 0, 0, 0, 0, 0, 0, 0]; paintKey(); send({ ceiling_corners: S.ceiling_corners }, "Keystone reset"); };
   $("scrrestart").onclick = async () => { await postAll("/api/screens/restart"); toast("Restarting screens"); };
   $("upcheck").onclick = () => checkUpdates(true);
+  $("ugo").onclick = unlockNow; $("ucode").onkeydown = e => { if (e.key === "Enter") unlockNow(); };
+  loadUnlock();
   document.querySelectorAll("#lblf .opt").forEach(o => o.onclick = () => {
     const cur = S.ceiling_label_fields ?? ["route"], f = o.dataset.f;
     const next = cur.includes(f) ? cur.filter(x => x !== f) : cur.concat(f);

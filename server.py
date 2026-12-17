@@ -2295,6 +2295,10 @@ def wifi_reset():
 # "sig" is an Ed25519 signature of the zip made with YOUR private key (tools/make-release.sh).
 # Each SkyBoard only installs zips that verify against update_key.pem, so nobody else can push code.
 UPDATE_KEY = os.path.join(HERE, "update_key.pem")
+# Licences (unlock keys) are signed with a separate key that lives on the website, so the website never holds the
+# release key. Licences made by tools/provision.sh with the release key still count.
+LICENCE_KEY = os.path.join(HERE, "licence_key.pem")
+SITE = "https://www.studiostrata.uk/flight_deck/board"
 UPDATE_STATE = {"checked": 0, "latest": None, "error": ""}
 
 
@@ -2332,6 +2336,96 @@ def licence_required():
     return COMPILED or os.environ.get("SKYBOARD_REQUIRE_LICENCE") == "1"
 
 
+def licence_signed(doc):
+    """True when the licence text was signed by the licence key or the release key."""
+    body = doc["body"].encode()
+    with tempfile.TemporaryDirectory() as tmp:
+        b, sg = os.path.join(tmp, "l.json"), os.path.join(tmp, "l.sig")
+        open(b, "wb").write(body)
+        open(sg, "wb").write(base64.b64decode(doc["sig"]))
+        for key in (LICENCE_KEY, UPDATE_KEY):
+            if not os.path.exists(key):
+                continue
+            r = subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", key, "-rawin",
+                                "-in", b, "-sigfile", sg], capture_output=True, text=True)
+            if r.returncode == 0 and "Success" in (r.stdout + r.stderr):
+                return True
+    return False
+
+
+def edition():
+    """'full' when the paid parts are installed, 'free' for the public GitHub edition."""
+    return "full" if os.path.exists(os.path.join(HERE, "static", "ceiling.html")) else "free"
+
+
+def save_licence(doc):
+    """Check a licence for THIS Pi and keep it. Returns the licence id or raises with a plain reason."""
+    if not isinstance(doc, dict) or not {"body", "sig"} <= set(doc):
+        raise ValueError("That isn't a SkyBoard licence")
+    lic = json.loads(doc["body"])
+    if not licence_signed(doc):
+        raise ValueError("That licence isn't signed by SkyBoard")
+    if str(lic.get("serial", "")).lower().lstrip("0") != cpu_serial():
+        raise ValueError("That licence is for a different SkyBoard")
+    path = os.path.join(HERE, "licence.json")
+    with open(path + ".tmp", "w") as f:
+        json.dump({"body": doc["body"], "sig": doc["sig"]}, f, indent=1)
+    os.replace(path + ".tmp", path)
+    LICENCE.update(checked=0, state=None)
+    return lic.get("id")
+
+
+def activate(code):
+    """Unlock with the code from the receipt: the website checks it, ties it to this Pi's serial and sends back a
+    signed licence. A whole licence pasted in (from support, or for a box with no internet) is accepted too."""
+    code = (code or "").strip()
+    if not code:
+        raise ValueError("Type the unlock code from your receipt")
+    if code.startswith("{") or len(code) > 120:                  # a pasted licence, plain or base64
+        try:
+            doc = json.loads(code if code.startswith("{") else base64.b64decode(code).decode())
+        except Exception:
+            raise ValueError("That licence text is damaged - copy it again in full")
+    else:
+        if not cpu_serial():
+            raise ValueError("Unlocking only works on a Raspberry Pi")
+        url = load_config(raw=True).get("activate_url") or SITE + "/api/activate"
+        body = json.dumps({"code": code.upper(), "serial": cpu_serial(), "unit": UNIT_ID, "version": version()}).encode()
+        req = urllib.request.Request(url, data=body, headers={**update_headers(), "Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                res = json.loads(r.read().decode())
+        except urllib.error.HTTPError as e:
+            try:
+                res = json.loads(e.read().decode())
+            except Exception:
+                res = {"error": f"The unlock server said {e.code}"}
+        except OSError:
+            raise ValueError("Couldn't reach the unlock server - is the SkyBoard online?")
+        if res.get("error") or not res.get("licence"):
+            raise ValueError(res.get("error") or "The unlock server sent nothing back")
+        doc = res["licence"]
+    lic_id = save_licence(doc)
+    if edition() == "free":                 # fetch the full SkyBoard straight away (signed, like any update)
+        threading.Thread(target=_unlock_install, daemon=True).start()
+        return {"ok": True, "id": lic_id, "note": "Unlocked! Downloading the full SkyBoard - it restarts by itself in a few minutes."}
+    return {"ok": True, "id": lic_id, "note": "Unlocked."}
+
+
+def _unlock_install():
+    try:
+        res = install_online(force=True)
+        # now a full SkyBoard that updates itself: stop it being a git checkout of the free edition
+        for leftover in (".git", "EDITION"):
+            p = os.path.join(HERE, leftover)
+            if os.path.exists(p):
+                os.rename(p, p + "-free")
+        print("unlock:", res, flush=True)
+    except Exception as e:
+        UPDATE_STATE.update(error="Unlocked, but the download failed: " + str(e))
+        print("unlock download:", e, flush=True)
+
+
 def licence_state(force=False):
     if not force and LICENCE["state"] and time.time() - LICENCE["checked"] < 3600:
         return LICENCE["state"]
@@ -2342,13 +2436,7 @@ def licence_state(force=False):
             doc = json.loads(raw)
             body = doc["body"].encode()          # the exact text that was signed
             lic = json.loads(body)
-            with tempfile.TemporaryDirectory() as tmp:
-                b, sg = os.path.join(tmp, "l.json"), os.path.join(tmp, "l.sig")
-                open(b, "wb").write(body)
-                open(sg, "wb").write(base64.b64decode(doc["sig"]))
-                r = subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", UPDATE_KEY, "-rawin",
-                                    "-in", b, "-sigfile", sg], capture_output=True, text=True)
-            if r.returncode != 0 or "Success" not in (r.stdout + r.stderr):
+            if not licence_signed(doc):
                 st.update(reason="Licence signature is not valid", id=lic.get("id"))
             elif str(lic.get("serial", "")).lower().lstrip("0") != cpu_serial():
                 st.update(reason="Licence belongs to a different SkyBoard", id=lic.get("id"))
@@ -2372,7 +2460,7 @@ def update_headers():
     return h
 
 
-DEFAULT_UPDATE_URL = "https://skyboard-hub.vercel.app/manifest.json"   # boards with no update_url of their own
+DEFAULT_UPDATE_URL = SITE + "/api/manifest"   # boards with no update_url of their own
 
 
 def fetch_manifest(cfg):
@@ -2420,9 +2508,9 @@ def check_online(cfg=None):
         return {"ok": False, "current": version(), "error": str(e)}
 
 
-def install_online():
+def install_online(force=False):
     m = fetch_manifest(load_config(raw=True))
-    if vtuple(m["version"]) <= vtuple(version()):
+    if vtuple(m["version"]) <= vtuple(version()) and not (force and edition() == "free"):
         return {"ok": True, "version": version(), "note": "Already up to date"}
     req = urllib.request.Request(m["url"], headers=update_headers())
     with urllib.request.urlopen(req, timeout=180) as r:
@@ -2997,6 +3085,13 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json({"ok": False, "error": str(e)})
             touch_config()           # screens reload and pick the logos up
             return self.send_json({"ok": True, "added": count, "total": len(logo_files())})
+        if self.path.startswith("/api/unlock"):
+            n = int(self.headers.get("Content-Length", 0) or 0)
+            try:
+                body = json.loads(self.rfile.read(min(n, 8192)) or b"{}")
+                return self.send_json(activate(str(body.get("code", ""))))
+            except Exception as e:
+                return self.send_json({"ok": False, "error": str(e)})
         if self.path.startswith("/api/update/check"):
             return self.send_json(check_online())
         if self.path.startswith("/api/update/online"):
@@ -3136,7 +3231,8 @@ class Handler(SimpleHTTPRequestHandler):
         if self.path.startswith("/api/diag"):
             return self.send_json(diagnose())
         if self.path.startswith("/api/version"):
-            return self.send_json({"version": version(), "id": UNIT_ID})
+            lst = licence_state()
+            return self.send_json({"version": version(), "id": UNIT_ID, "edition": edition(), "licence": lst["id"] if lst["ok"] else None})
         if self.path.startswith("/api/screens"):
             return self.send_json({"screens": screen_list(), "roles": load_config(raw=True).get("screen_roles") or {},
                                    "cec": [os.path.basename(d) for d in cec_devices()],
