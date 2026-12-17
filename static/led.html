@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkyBoard · LED</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;cursor:none}
+  canvas{display:block;position:absolute;inset:0;margin:auto}
+  #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s}
+</style>
+</head>
+<body>
+<canvas id="out"></canvas>
+<div id="dim"></div>
+<script src="lookups.js"></script>
+<script src="common.js"></script>
+<script src="idle.js"></script>
+<script src="router.js"></script>
+<script>
+// ---------------------------------------------------------------- 5x7 LED font
+const GLYPHS = {
+"A":".###.#...##...#######...##...##...#","B":"####.#...##...#####.#...##...#####.","C":".###.#...##....#....#....#...#.###.",
+"D":"####.#...##...##...##...##...#####.","E":"######....#....####.#....#....#####","F":"######....#....####.#....#....#....",
+"G":".###.#...##....#.####...##...#.####","H":"#...##...##...#######...##...##...#","I":".###...#....#....#....#....#...###.",
+"J":"..###...#....#....#....#.#..#..##..","K":"#...##..#.#.#..##...#.#..#..#.#...#","L":"#....#....#....#....#....#....#####",
+"M":"#...###.###.#.##.#.##...##...##...#","N":"#...##...###..##.#.##..###...##...#","O":".###.#...##...##...##...##...#.###.",
+"P":"####.#...##...#####.#....#....#....","Q":".###.#...##...##...##.#.##..#..##.#","R":"####.#...##...#####.#.#..#..#.#...#",
+"S":".#####....#.....###.....#....#####.","T":"#####..#....#....#....#....#....#..","U":"#...##...##...##...##...##...#.###.",
+"V":"#...##...##...##...##...#.#.#...#..","W":"#...##...##...##.#.##.#.##.#.#.#.#.","X":"#...##...#.#.#...#...#.#.#...##...#",
+"Y":"#...##...#.#.#...#....#....#....#..","Z":"#####....#...#...#...#...#....#####",
+"0":".###.#...##..###.#.###..##...#.###.","1":"..#...##....#....#....#....#...###.","2":".###.#...#....#...#...#...#...#####",
+"3":"####.....#....#.###.....#....#####.","4":"...#...##..#.#.#..#.#####...#....#.","5":"######....####.....#....##...#.###.",
+"6":"..##..#...#....####.#...##...#.###.","7":"#####....#...#...#...#....#....#...","8":".###.#...##...#.###.#...##...#.###.",
+"9":".###.#...##...#.####....#...#..##..",
+" ":"...................................",".":"..........................##...##..","-":"...............#####...............",
+":":"......##...##........##...##.......",">":".#.....#.....#.....#...#...#...#...","/":".........#...#...#...#...#.........",
+"^":"..#...###.#.#.#..#....#....#....#..","~":"..#....#....#....#..#.#.#.###...#..","'":"..#....#...#.......................",
+",":"....................##....#...#....","&":".##..#..#.#.#...#...#.#.##..#..##.#","@":"..#....#...###.#####..#...###...#.."
+};
+const FONT = {};
+for (const [ch, s] of Object.entries(GLYPHS)) FONT[ch] = [...s].map(c => c === "#");
+
+// ---------------------------------------------------------------- matrix setup
+const MW = 160, MH = 90;                     // LEDs across / down
+const mat = document.createElement("canvas"); mat.width = MW; mat.height = MH;
+const m = mat.getContext("2d");
+const out = document.getElementById("out"), o = out.getContext("2d");
+let mask = null, P = 10;                     // P = screen pixels per LED
+
+function rgb(c) { m.fillStyle = c; const h = m.fillStyle; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function bright(c, k = .35) { const [r, g, b] = rgb(c); return `rgb(${r + (255 - r) * k | 0},${g + (255 - g) * k | 0},${b + (255 - b) * k | 0})`; }
+const AMBER = "#ffae00", WHITE = "#fff4e0", CYAN = "#3ad7ff", GREEN = "#38ff6a", RED = "#ff3b3b", DIMC = "#8a5a00";
+
+function textWidth(s, scale = 1) { return s.length * 6 * scale - scale; }
+function drawText(s, x, y, col, scale = 1, clip) {
+  m.fillStyle = col;
+  s = s.toUpperCase();
+  for (let i = 0; i < s.length; i++) {
+    const g = FONT[s[i]] || FONT[" "], cx = x + i * 6 * scale;
+    if (clip && (cx > clip[1] || cx + 5 * scale < clip[0])) continue;
+    for (let p = 0; p < 35; p++) if (g[p]) {
+      const px = cx + (p % 5) * scale, py = y + Math.floor(p / 5) * scale;
+      if (!clip || (px >= clip[0] && px < clip[1])) m.fillRect(px, py, scale, scale);
+    }
+  }
+}
+// text that scrolls if it doesn't fit between x0 and x1
+function marquee(s, x0, x1, y, col, scale, t) {
+  const w = textWidth(s, scale), room = x1 - x0;
+  if (w <= room) return drawText(s, x0, y, col, scale);
+  const gap = 24, span = w + gap, off = Math.floor((t * 22) % span);
+  drawText(s, x0 - off, y, col, scale, [x0, x1]);
+  drawText(s, x0 - off + span, y, col, scale, [x0, x1]);
+}
+
+function layout() {
+  const sw = innerWidth, sh = innerHeight;
+  P = Math.max(4, Math.floor(Math.min(sw / MW, sh / MH)));
+  out.width = MW * P; out.height = MH * P;
+  out.style.width = out.width + "px"; out.style.height = out.height + "px";
+  // mask: black sheet with round holes, laid over the scaled-up matrix so each pixel becomes an LED
+  mask = document.createElement("canvas"); mask.width = out.width; mask.height = out.height;
+  const k = mask.getContext("2d");
+  k.fillStyle = "#000"; k.fillRect(0, 0, mask.width, mask.height);
+  k.globalCompositeOperation = "destination-out";
+  const r = P * 0.38;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    k.beginPath(); k.arc(x * P + P / 2, y * P + P / 2, r, 0, Math.PI * 2); k.fill();
+  }
+}
+
+// ---------------------------------------------------------------- data + cycling
+let planes = [], idx = 0, shownAt = 0, sweep = 1, count = 0, src = "", shownKey = null;
+async function poll() {
+  try {
+    const d = await SB.overhead();
+    planes = SB.CFG.board_view === "list"
+      ? (d.planes || []).slice(0, Math.min(SB.CFG.max_rows || 8, 8))
+      : nearestPlane(d.planes || []);
+    // a different nearest plane: wipe it on like a new message
+    const key = planes[0] ? (planes[0].hex || planes[0].callsign) : "";
+    if (SB.CFG.board_view !== "list" && key !== shownKey) { shownKey = key; idx = 0; shownAt = performance.now(); sweep = 0; }
+    count = d.count || 0; src = SB.sourceLabel(d);
+  } catch (e) {}
+}
+
+// ---- airline logo on the LEDs: the image shrunk to 36x22 dots, each dot lit in the logo's own colour
+// (like the logo panels on FlightWall-style signs). Only when a logo image is installed.
+const LOGO_W = 36, LOGO_H = 22, LOGO_PIX = {};
+function logoPixels(p) {
+  const L = logoInfo(p);
+  if (!L.src) return null;
+  if (L.src in LOGO_PIX) return LOGO_PIX[L.src];
+  LOGO_PIX[L.src] = null;                                 // loading
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement("canvas"); c.width = LOGO_W; c.height = LOGO_H;
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, LOGO_W, LOGO_H);  // logos are drawn for a white background
+    const s = Math.min(LOGO_W / img.width, LOGO_H / img.height) * .92;
+    const w = img.width * s, h = img.height * s;
+    g.drawImage(img, (LOGO_W - w) / 2, (LOGO_H - h) / 2, w, h);
+    const d = g.getImageData(0, 0, LOGO_W, LOGO_H).data, px = [];
+    for (let y = 0; y < LOGO_H; y++) for (let x = 0; x < LOGO_W; x++) {
+      const i = (y * LOGO_W + x) * 4;
+      px.push(`rgb(${d[i] * .85 | 0},${d[i + 1] * .85 | 0},${d[i + 2] * .85 | 0})`);   // a touch dimmer, like real LEDs
+    }
+    LOGO_PIX[L.src] = px;
+  };
+  img.onerror = () => { LOGO_PIX[L.src] = false; };
+  img.src = L.src;
+  return null;
+}
+function drawLogo(px, x0, y0) {
+  for (let y = 0; y < LOGO_H; y++) for (let x = 0; x < LOGO_W; x++) {
+    m.fillStyle = px[y * LOGO_W + x]; m.fillRect(x0 + x, y0 + y, 1, 1);
+  }
+}
+
+function drawPlane(p, t) {
+  const r = p.route || {};
+  const air = SB.airline(p) || p.reg || "";
+  const col = bright(airlineColour(p.callsign), .45);
+  const logo = SHOW_LOGOS ? logoPixels(p) : null;
+  // logo panel top right (when there is one); flight number scrolls in the space beside it
+  if (logo) drawLogo(logo, 158 - LOGO_W, 13);
+  marquee(p.callsign || p.reg || p.hex, 8, logo ? 118 : 158, 13, col, 2, t);
+  // route in big letters
+  const route = (r.from || "---") + ">" + (r.to || "---");
+  drawText(route, 8, 32, WHITE, 2);
+  // cities, aircraft, airline
+  const cities = r.from_city || r.to_city ? `${r.from_city || "?"} > ${r.to_city || "?"}` : "ROUTE UNKNOWN";
+  marquee(cities, 8, 158, 50, CYAN, 1, t);
+  marquee(SB.typeName(p.type) || "MYSTERY AIRCRAFT", 8, 158, 59, AMBER, 1, t);
+  // height / speed with climb arrow
+  const arrow = p.climb > 300 ? "^" : p.climb < -300 ? "~" : "";
+  const hcol = p.climb > 300 ? GREEN : p.climb < -300 ? RED : WHITE;
+  const ht = SB.CFG.units === "metric" ? Math.round(p.alt_ft * .3048) + "M" : (p.alt_ft || 0) + "FT";
+  const sp = SB.CFG.units === "metric" ? Math.round(p.speed_kt * 1.852) + "KMH" : Math.round(p.speed_kt * 1.15078) + "MPH";
+  drawText(ht + arrow, 8, 68, hcol);
+  drawText(sp, 158 - textWidth(sp), 68, WHITE);
+  // distance + airline
+  const dist = (SB.CFG.units === "metric" ? (p.dist_nm * 1.852).toFixed(1) + "KM " : (p.dist_nm * 1.15078).toFixed(1) + "MI ") + SB.compass(p.bearing);
+  marquee(dist + "  " + air, 8, 158, 77, "#c98a1a", 1, t);
+  // journey: dim track along the bottom, lit up to where the plane is, with a bright dot for the plane
+  const j = p.journey;
+  if (j) {
+    const x0 = 8, x1 = 158, at = Math.round(x0 + (x1 - x0) * j.pct / 100);
+    for (let x = x0; x <= x1; x += 2) { m.fillStyle = x <= at ? GREEN : "#1d2a14"; m.fillRect(x, 87, 1, 1); }
+    m.fillStyle = WHITE; m.fillRect(at - 1, 86, 3, 3);
+  }
+}
+
+// full list: a classic departures sign, one plane per line. 5 or more lines use the small font,
+// 4 or fewer use double-size letters so it reads across the room.
+function drawList(t) {
+  const n = planes.length, big = Math.min(SB.CFG.max_rows || 8, 8) <= 4;
+  const sc = big ? 2 : 1, lh = big ? 18 : 9, y0 = 13;
+  planes.forEach((p, i) => {
+    const y = y0 + i * lh, r = p.route || {};
+    const col = bright(airlineColour(p.callsign), .45);
+    const arrow = p.climb > 300 ? "^" : p.climb < -300 ? "~" : "";
+    const hcol = p.climb > 300 ? GREEN : p.climb < -300 ? RED : WHITE;
+    const cs = (p.callsign || p.reg || p.hex || "").slice(0, 7);
+    if (big) {
+      drawText(cs, 2, y, col, 2);
+      if (arrow) drawText(arrow, 98, y, hcol, 2);
+      const to = (r.to || "---").slice(0, 3);
+      drawText(to, 158 - textWidth(to, 2), y, WHITE, 2);
+    } else {
+      drawText(cs, 2, y, col);
+      drawText(((r.from || "---").slice(0, 3) + ">" + (r.to || "---").slice(0, 3)), 46, y, WHITE);
+      drawText((p.type || "").slice(0, 4), 94, y, CYAN);
+      const ht = String(SB.CFG.units === "metric" ? Math.round(p.alt_ft * .3048) : (p.alt_ft || 0)) + arrow;
+      drawText(ht, 158 - textWidth(ht), y, hcol);
+    }
+  });
+  // row separators, like the gaps between modules on a real sign
+  m.fillStyle = "#2a1800";
+  for (let i = 1; i < n; i++) m.fillRect(2, y0 + i * lh - (big ? 3 : 2), MW - 4, 1);
+}
+
+function frame(now) {
+  const t = now / 1000;
+  m.fillStyle = "#1a0f06"; m.fillRect(0, 0, MW, MH);      // unlit LEDs show faintly
+
+  // header: title, clock, rule
+  drawText("@ " + (SB.CFG.away ? SB.CFG.title.slice(0, 16) : SB.night() ? "NIGHT" : "OVERHEAD"), 2, 2, AMBER);
+  const clock = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  drawText(clock, MW - 2 - textWidth(clock), 2, AMBER);
+  m.fillStyle = "#5a3500"; m.fillRect(2, 10, MW - 4, 1);
+
+  if (!planes.length) {
+    drawText("NO PLANES", 80 - textWidth("NO PLANES", 2) / 2, 34, AMBER, 2);
+    drawText("THE SKY IS QUIET", 80 - textWidth("THE SKY IS QUIET") / 2, 54, DIMC);
+  } else if (SB.CFG.board_view === "list") {
+    drawList((now - shownAt) / 1000);
+  } else {
+    const secs = SB.CFG.led_seconds_per_plane || 8;
+    if (planes.length > 1 && now - shownAt > secs * 1000) { idx = (idx + 1) % planes.length; shownAt = now; sweep = 0; }
+    if (idx >= planes.length) idx = 0;
+    if (idx >= planes.length) idx = 0;
+    drawPlane(planes[idx], (now - shownAt) / 1000);
+    // page dots
+    planes.forEach((_, i) => { m.fillStyle = i === idx ? AMBER : "#4a2c00"; m.fillRect(80 - planes.length * 2 + i * 4, 86, 2, 2); });
+  }
+  // wipe-in between planes: a bright column sweeps across, clearing ahead of it
+  if (sweep < 1) {
+    sweep = Math.min(1, sweep + 0.035);
+    const x = Math.floor(sweep * MW);
+    m.fillStyle = "#1a0f06"; m.fillRect(x, 11, MW - x, MH - 11);
+    m.fillStyle = AMBER; m.fillRect(x, 11, 1, MH - 11);
+  }
+
+  // matrix -> screen: soft glow, crisp pixels, LED mask
+  o.globalAlpha = 1; o.imageSmoothingEnabled = false;
+  o.drawImage(mat, 0, 0, out.width, out.height);
+  o.drawImage(mask, 0, 0);
+  // glow: a soft blurred copy laid on top lights the gaps between LEDs a little
+  o.imageSmoothingEnabled = true; o.globalAlpha = .28; o.globalCompositeOperation = "screen";
+  o.drawImage(mat, 0, 0, out.width, out.height);
+  o.globalAlpha = 1; o.globalCompositeOperation = "source-over";
+  requestAnimationFrame(frame);
+}
+
+(async () => {
+  await SB.loadConfig();
+  if (sbRoute("led", SB.CFG)) return;
+  sbWatch(SB.CFG);
+  layout(); addEventListener("resize", layout);
+  setInterval(() => SB.applyDim(document.getElementById("dim")), 5000);
+  SB.applyDim(document.getElementById("dim"));
+  await poll(); setInterval(poll, Math.max(1, SB.CFG.poll_seconds || 2) * 1000);
+  shownAt = performance.now();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkyBoard · Split-flap</title>
+<style>
+  :root{--tw:40px;--th:58px;--gap:3px;--flap:#1b1b1d;--flap2:#232326;--ink:#f2efe6;--housing:#0c0c0d}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#050505;overflow:hidden;cursor:none}
+  body{display:flex;align-items:center;justify-content:center;
+    font-family:"DejaVu Sans Condensed","Arial Narrow","Helvetica Neue",Arial,sans-serif}
+  #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s;z-index:9}
+  #board{background:linear-gradient(#141415,#0a0a0b);border:6px solid #000;border-radius:14px;
+    box-shadow:inset 0 0 0 2px #2a2a2c,0 20px 60px #000;padding:calc(var(--th)*.35) calc(var(--tw)*.6)}
+  .top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:calc(var(--th)*.3)}
+  .brand{color:#e8b923;font-weight:800;letter-spacing:.35em;font-size:calc(var(--th)*.55)}
+  .brand span{display:inline-block;transform:rotate(-30deg);margin-right:.3em}
+  .labels,.line{display:flex;gap:calc(var(--tw)*.55)}
+  .labels{margin-bottom:calc(var(--th)*.12)}
+  .labels div{color:#9a9890;font-size:calc(var(--th)*.24);font-weight:700;letter-spacing:.2em}
+  .line{margin-bottom:calc(var(--th)*.14);align-items:center}
+  .field{display:flex;gap:var(--gap)}
+  .lamp{width:calc(var(--th)*.22);height:calc(var(--th)*.22);border-radius:50%;background:#1f2a1f;
+    box-shadow:inset 0 0 3px #000;margin-left:calc(var(--tw)*-.3);transition:all .4s}
+  .lamp.on{background:#5dff8a;box-shadow:0 0 10px #5dff8a,0 0 22px #2ecc71}
+
+  /* one flap tile: same quick ripple-flip as the Classic board, which runs smoothly on a Pi 4 */
+  .t{position:relative;width:var(--tw);height:var(--th);border-radius:4px;overflow:hidden;
+    background:linear-gradient(var(--flap2) 0 50%,var(--flap) 50% 100%);
+    font-size:calc(var(--th)*.78);font-weight:700;color:var(--ink);text-align:center;line-height:var(--th)}
+  .t span{display:block;height:100%;transform-origin:50% 50%}
+  .t.fa span{animation:fa .07s linear} .t.fb span{animation:fb .07s linear}
+  @keyframes fa{0%{transform:scaleY(1)}50%{transform:scaleY(.08)}100%{transform:scaleY(1)}}
+  @keyframes fb{0%{transform:scaleY(1)}50%{transform:scaleY(.08)}100%{transform:scaleY(1)}}
+  .t::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#000;z-index:3}
+  .t::before{content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;z-index:4;
+    background:linear-gradient(90deg,#555 0 3px,transparent 3px calc(100% - 3px),#555 calc(100% - 3px))}
+  .olab{width:calc(var(--tw)*4.2);color:#9a9890;font-size:calc(var(--th)*.3);font-weight:700;letter-spacing:.18em}
+  .clock .t{--tw:calc(var(--th)*.62)}
+  .foot{color:#6d6b66;font-size:calc(var(--th)*.2);letter-spacing:.2em;margin-top:calc(var(--th)*.2);text-align:right}
+
+/* airline logos: image on a light plate (logos are made for white), or a colour badge with the code */
+.lg{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;vertical-align:middle;
+  background:#f4f1ea;border-radius:.35em;box-sizing:border-box}
+.lg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lg.kb{background:none!important;padding:0!important}
+.lgb{background:var(--c);color:#fff;font-weight:800;letter-spacing:.04em;text-shadow:0 1px 2px #0006}
+
+  /* real Solari boards had a logo module: a printed card on its own flap. Same here. */
+  .lflap{position:relative;flex:none;width:calc(var(--tw)*2.7);height:var(--th);border-radius:4px;overflow:hidden;
+    background:linear-gradient(#efebe0 0 50%,#e3dfd3 50% 100%);display:grid;place-items:center}
+  .lflap.wide{width:calc(var(--tw)*3.6)}
+  .lflap>.lg{width:90%;height:78%;background:none;border-radius:2px}
+  .lflap>.lgb{width:100%;height:100%;border-radius:0;font-size:calc(var(--th)*.42);background:var(--c)}
+  .lflap::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;margin-top:-1px;background:#0009;z-index:3}
+  .lflap.fa>*{animation:fa .14s linear 2} .lflap.fb>*{animation:fb .14s linear 2}
+  .lflap.empty{background:linear-gradient(var(--flap2) 0 50%,var(--flap) 50% 100%)}
+</style>
+</head>
+<body>
+<div id="dim"></div>
+<div id="board">
+  <div class="top">
+    <div class="brand"><span>✈</span><b id="title">OVERHEAD</b></div>
+    <div class="field clock" id="clock"></div>
+  </div>
+  <div class="labels" id="labels"></div>
+  <div id="lines"></div>
+  <div class="foot" id="foot">STARTING…</div>
+</div>
+
+<script src="lookups.js"></script>
+<script src="common.js"></script>
+<script src="idle.js"></script>
+<script src="router.js"></script>
+<script>
+const FLAP_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const OK_CHARS = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-:/'=>%";
+const STEP_MS = 70;
+const FULL_COLS = [ // [label, width in tiles]
+  ["FLIGHT", 7], ["FROM", 3], ["TO", 12], ["TYPE", 4], ["HEIGHT", 5], ["REMARKS", 8]
+];
+// with only a few rows (reading across a room) drop FROM and TYPE so every flap gets bigger
+const BIG_COLS = [["FLIGHT", 7], ["TO", 10], ["HEIGHT", 5], ["REMARKS", 8]];
+// one plane at a time: a line per fact, each one wide field
+const ONE_LINES = ["FLIGHT", "FROM", "TO", "AIRCRAFT", "HEIGHT", "STATUS", "PROGRESS"], ONE_W = 12;
+const ONE_MODE = () => SB.CFG.board_view === "one";
+let COLS = FULL_COLS;
+let ROWS = 10;
+let slots = new Array(ROWS).fill(null);     // which plane sits in each row (keeps rows stable)
+let audio = null, lastClick = 0;
+
+// ---------- tile: flicks through a few random cards then lands, rippling left to right
+class Tile {
+  constructor(parent) {
+    this.el = document.createElement("div"); this.el.className = "t";
+    this.span = document.createElement("span"); this.el.appendChild(this.span);
+    this.cur = " "; this.timer = null; this.alt = false;
+    this.span.textContent = "\u00a0";
+    parent.appendChild(this.el);
+  }
+  show(ch) {
+    this.alt = !this.alt;                       // swap between two identical animations so it restarts
+    this.el.className = "t " + (this.alt ? "fa" : "fb");
+    this.span.textContent = ch === " " ? "\u00a0" : ch;
+  }
+  set(c, delay = 0) {
+    c = (c || " ").toUpperCase();
+    if (!OK_CHARS.includes(c)) c = " ";
+    if (c === this.cur) return;
+    this.cur = c;
+    clearTimeout(this.timer);
+    let n = 3 + Math.floor(Math.random() * 5);
+    const tick = () => {
+      if (n-- <= 0) { this.show(c); click(); return; }
+      this.show(FLAP_CHARS[Math.floor(Math.random() * FLAP_CHARS.length)]); click();
+      this.timer = setTimeout(tick, STEP_MS);
+    };
+    this.timer = setTimeout(tick, delay);
+  }
+}
+
+function click() {
+  if (!SB.CFG.flap_sound) return;
+  const now = performance.now(); if (now - lastClick < 12) return; lastClick = now;
+  try {
+    audio = audio || new AudioContext();
+    const len = 0.012, buf = audio.createBuffer(1, audio.sampleRate * len, audio.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 4);
+    const src = audio.createBufferSource(), g = audio.createGain(), f = audio.createBiquadFilter();
+    f.type = "bandpass"; f.frequency.value = 1800 + Math.random() * 1200; g.gain.value = 0.08;
+    src.buffer = buf; src.connect(f).connect(g).connect(audio.destination); src.start();
+  } catch (e) {}
+}
+
+// ---------- logo flap: flips (twice, like a real module) when the airline changes
+function newLogoFlap(parent, cls) {
+  const d = document.createElement("div"); d.className = "lflap empty " + cls; d.dataset.k = "";
+  parent.appendChild(d); return d;
+}
+function setLogoFlap(d, p, delay = 0) {
+  if (!d) return;
+  const k = p ? airlineCode(p) + (p.mil ? "M" : "") + (p.callsign ? "" : "?") : "";
+  if (d.dataset.k === k) return;
+  d.dataset.k = k;
+  setTimeout(() => {
+    d.innerHTML = p ? logoHTML(p) : "";
+    d.classList.toggle("empty", !p);
+    const a = d.classList.contains("fa"); d.classList.remove("fa", "fb"); void d.offsetWidth; d.classList.add(a ? "fb" : "fa");
+    click(); setTimeout(click, 140);
+  }, delay);
+}
+
+// ---------- layout
+let lines = [], clockTiles = [];
+function size() {
+  let across, rows;
+  if (ONE_MODE()) { across = 4.2 + ONE_W + 1.2 + (SHOW_LOGOS ? 4.2 : 0); rows = ONE_LINES.length; }
+  else { across = COLS.reduce((a, c) => a + c[1], 0) + (COLS.length - 1) * 0.55 + 1.6 + (SHOW_LOGOS ? 3.25 : 0); rows = ROWS; }
+  const tw = Math.floor(Math.min(innerWidth * 0.93 / across - 3,
+                                 innerHeight * 0.80 / (rows + 2.4) / 1.45));
+  document.documentElement.style.setProperty("--tw", tw + "px");
+  document.documentElement.style.setProperty("--th", Math.round(tw * 1.45) + "px");
+}
+function build() {
+  size();
+  const lab = document.getElementById("labels"), host = document.getElementById("lines");
+  if (ONE_MODE()) {
+    lab.style.display = "none";
+    ONE_LINES.forEach(name => {
+      const line = document.createElement("div"); line.className = "line";
+      const l = document.createElement("div"); l.className = "olab"; l.textContent = name; line.appendChild(l);
+      const f = document.createElement("div"); f.className = "field"; line.appendChild(f);
+      const tiles = Array.from({ length: ONE_W }, () => new Tile(f));
+      const logo = SHOW_LOGOS && name === "FLIGHT" ? newLogoFlap(line, "wide") : null;
+      if (SHOW_LOGOS && name !== "FLIGHT") { const sp = document.createElement("div"); sp.style.width = "calc(var(--tw)*3.6)"; line.appendChild(sp); }
+      const lamp = document.createElement("div"); lamp.className = "lamp"; line.appendChild(lamp);
+      host.appendChild(line);
+      lines.push({ fields: [tiles], lamp, logo });
+    });
+  } else {
+    lab.innerHTML = (SHOW_LOGOS ? `<div style="width:calc(var(--tw)*2.7)"></div>` : "") + COLS.map(([l, w]) => `<div style="width:calc(var(--tw)*${w} + var(--gap)*${w - 1})">${l}</div>`).join("");
+    for (let r = 0; r < ROWS; r++) {
+      const line = document.createElement("div"); line.className = "line";
+      const logo = SHOW_LOGOS ? newLogoFlap(line, "") : null;
+      const fields = COLS.map(([, w]) => {
+        const f = document.createElement("div"); f.className = "field"; line.appendChild(f);
+        return Array.from({ length: w }, () => new Tile(f));
+      });
+      const lamp = document.createElement("div"); lamp.className = "lamp"; line.appendChild(lamp);
+      host.appendChild(line);
+      lines.push({ fields, lamp, logo });
+    }
+  }
+  const ck = document.getElementById("clock");
+  clockTiles = Array.from({ length: 5 }, () => new Tile(ck));
+}
+
+function fit(s, w, right) { s = (s || "").toUpperCase(); return right ? s.slice(-w).padStart(w) : s.slice(0, w).padEnd(w); }
+function heightText(p) { return SB.CFG.units === "metric" ? Math.round(p.alt_ft * 0.3048) : p.alt_ft; }
+function rowText(p) {
+  if (!p) return COLS.map(([, w]) => " ".repeat(w));
+  const r = p.route || {};
+  const val = { FLIGHT: p.callsign || p.reg || p.hex, FROM: r.from || "", TO: r.to_city || r.to || "",
+                TYPE: p.type || "", HEIGHT: String(heightText(p) || 0), REMARKS: SB.status(p) };
+  return COLS.map(([k, w]) => fit(val[k], w, k === "HEIGHT"));
+}
+function setLine(i, p) {
+  const texts = rowText(p), L = lines[i];
+  texts.forEach((txt, f) => [...txt].forEach((ch, k) => L.fields[f][k].set(ch, Math.random() * 300 + k * 30)));
+  L.lamp.classList.toggle("on", !!p && SB.status(p) === "OVERHEAD");
+  setLogoFlap(L.logo, p, Math.random() * 250);
+}
+
+// keep planes in the same row while they're still around; fill gaps with the nearest new ones
+function assign(planes) {
+  const byKey = new Map(planes.map(p => [p.hex || p.callsign, p]));
+  slots = slots.map(k => (k && byKey.has(k)) ? k : null);
+  const placed = new Set(slots.filter(Boolean));
+  for (const p of planes) {
+    const k = p.hex || p.callsign;
+    if (placed.has(k)) continue;
+    const free = slots.indexOf(null); if (free < 0) break;
+    slots[free] = k; placed.add(k);
+  }
+  slots.forEach((k, i) => setLine(i, k ? byKey.get(k) : null));
+}
+
+// ---------- one plane at a time
+const ONE = { planes: [], idx: 0, key: null };
+function oneText(p) {
+  if (!p) return ["NO PLANES", "", "", "", "", "", ""];
+  const r = p.route || {};
+  const unit = SB.CFG.units === "metric" ? "M" : "FT";
+  return [p.callsign || p.reg || p.hex, r.from_city || r.from || "UNKNOWN", r.to_city || r.to || "UNKNOWN",
+          SB.typeName(p.type) || p.type || "UNKNOWN", (heightText(p) || 0) + unit, SB.status(p), progressFlaps(p.journey)];
+}
+// e.g. "=====>   62%" - the arrow moves along as the flight goes
+function progressFlaps(j) {
+  if (!j) return "UNKNOWN";
+  const pct = String(j.pct) + "%", room = ONE_W - pct.length - 1;
+  const at = Math.round(j.pct / 100 * (room - 1));
+  return ("=".repeat(at) + ">").padEnd(room) + " " + pct;
+}
+function showOne() {
+  const list = ONE.planes;
+  let i = list.findIndex(p => (p.hex || p.callsign) === ONE.key);
+  if (i < 0) i = Math.min(ONE.idx, Math.max(0, list.length - 1));
+  const p = list[i] || null;
+  ONE.idx = i; ONE.key = p ? (p.hex || p.callsign) : null;
+  oneText(p).forEach((txt, n) => [...fit(txt, ONE_W)].forEach((ch, k) => lines[n].fields[0][k].set(ch, n * 90 + k * 30)));
+  lines.forEach(L => L.lamp.classList.remove("on"));
+  setLogoFlap(lines[0].logo, p, 200);
+  if (p && SB.status(p) === "OVERHEAD") lines[ONE_LINES.indexOf("STATUS")].lamp.classList.add("on");
+  return list.length;
+}
+function nextOne() {
+  if (!ONE.planes.length) return;
+  ONE.idx = (ONE.idx + 1) % ONE.planes.length;
+  ONE.key = ONE.planes[ONE.idx].hex || ONE.planes[ONE.idx].callsign;
+  showOne();
+}
+
+async function poll() {
+  try {
+    const d = await SB.overhead();
+    if (ONE_MODE()) {
+      ONE.planes = nearestPlane(d.planes || []);
+      const n = showOne();
+      document.getElementById("foot").textContent = n
+        ? `NEAREST PLANE · ${d.count || 0} IN RANGE · ${SB.sourceLabel(d)}`
+        : `NO PLANES IN RANGE · ${SB.sourceLabel(d)}`;
+    } else {
+      assign(d.planes || []);
+      document.getElementById("foot").textContent = `${d.count || 0} PLANES IN RANGE · ${SB.sourceLabel(d)}`;
+    }
+  } catch (e) { document.getElementById("foot").textContent = "BOARD SERVER NOT REACHABLE"; }
+}
+function tickClock() {
+  const t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  [...t].forEach((ch, i) => clockTiles[i].set(ch, i * 60));
+  SB.applyDim(document.getElementById("dim"));
+}
+
+(async () => {
+  await SB.loadConfig();
+  if (sbRoute("splitflap", SB.CFG)) return;
+  ROWS = Math.max(3, Math.min(10, SB.CFG.max_rows || 10)); slots = new Array(ROWS).fill(null);
+  if (ROWS <= 6) COLS = BIG_COLS;
+  sbWatch(SB.CFG);
+  build();
+  document.getElementById("title").textContent = (SB.CFG.title || "OVERHEAD").toUpperCase();
+  tickClock(); setInterval(tickClock, 5000);
+  poll();
+  if (ONE_MODE()) {
+    setInterval(poll, Math.max(1, SB.CFG.poll_seconds || 2) * 1000);
+    setInterval(() => { nextOne(); const n = ONE.planes.length;
+      if (n) document.getElementById("foot").textContent = document.getElementById("foot").textContent.replace(/PLANE \d+ OF/, `PLANE ${ONE.idx + 1} OF`); },
+      (SB.CFG.led_seconds_per_plane || 8) * 1000);
+  } else setInterval(poll, (SB.CFG.splitflap_refresh_seconds || 15) * 1000);
+})();
+</script>
+</body>
+</html>

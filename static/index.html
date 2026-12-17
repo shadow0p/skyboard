@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkyBoard</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<div id="dim"></div>
+<header>
+  <div class="brand"><span class="plane">✈</span> <span id="title">OVERHEAD NOW</span></div>
+  <div class="meta">
+    <span id="count">-- PLANES</span>
+    <span id="status" class="dot"></span>
+    <span id="clock">--:--</span>
+  </div>
+</header>
+
+<section id="hero">
+  <div class="hero-left">
+    <div class="label" id="h-label">CLOSEST PLANE</div>
+    <div class="hrow"><div id="h-logo"></div><div id="h-flight" class="flap big"></div></div>
+    <div id="h-airline" class="sub"></div>
+  </div>
+  <div class="hero-mid">
+    <div class="route">
+      <div class="end"><div id="h-from" class="flap big"></div><div id="h-fromcity" class="sub"></div></div>
+      <div class="arrow">→</div>
+      <div class="end"><div id="h-to" class="flap big"></div><div id="h-tocity" class="sub"></div></div>
+    </div>
+    <div id="h-type" class="sub type"></div>
+  </div>
+  <div class="hero-right">
+    <div class="stat"><div class="label">HEIGHT</div><div id="h-alt" class="flap"></div></div>
+    <div class="stat"><div class="label">SPEED</div><div id="h-spd" class="flap"></div></div>
+    <div class="stat"><div class="label">HEADING</div><div id="h-dist" class="flap"></div></div>
+  </div>
+</section>
+
+<table id="board">
+  <thead><tr>
+    <th>FLIGHT</th><th>AIRLINE</th><th>FROM</th><th>TO</th>
+    <th>AIRCRAFT</th><th class="r">HEIGHT</th><th class="r">SPEED</th><th class="r">AWAY</th>
+  </tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<footer id="foot">Waiting for planes…</footer>
+<script src="idle.js"></script>
+<script src="router.js"></script>
+<script src="lookups.js"></script>
+<script src="board.js"></script>
+</body>
+</html>

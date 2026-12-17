@@ -1,0 +1,986 @@
+{
+ "type": {
+  "A388": {
+   "fact": "Its wings are so big you could park 70 cars on them.",
+   "story": "The Airbus A380 is the biggest passenger plane ever built, with two full decks running nose to tail. It can carry over 800 people, though airlines usually fit around 500 with comfier seats. On the radio it isn't Heavy like other big jets, it's 'Super'."
+  },
+  "B744": {
+   "fact": "The hump on top is where the pilots sit - the upstairs bit was first meant as a lounge.",
+   "story": "The Boeing 747 is the Queen of the Skies, the first jumbo jet. It made flying abroad affordable for millions of families in the 1970s. The 747-400 has winglets on its wingtips and four big engines."
+  },
+  "B748": {
+   "fact": "It's the longest airliner Boeing has ever made - 76.3 metres.",
+   "story": "The 747-8 is the last and biggest version of the jumbo jet. The very last one was delivered in 2023, so every one you spot is a bit of history."
+  },
+  "A35K": {
+   "fact": "Its wings bend upwards in flight, a bit like a bird's.",
+   "story": "The Airbus A350-1000 is the stretched version of the A350, made mostly from carbon-fibre plastic instead of metal. Look for the 'bandit mask' black paint round the cockpit windows."
+  },
+  "A359": {
+   "fact": "More than half of it is made of carbon fibre, not metal.",
+   "story": "The Airbus A350-900 is a long-haul twin-engined jet. Its black 'raccoon mask' cockpit windows make it easy to spot, and its quiet cabin is kinder to jet lag."
+  },
+  "B77W": {
+   "fact": "Its GE90 engines are nearly as wide as the body of a 737.",
+   "story": "The Boeing 777-300ER is a giant twin-engined jet that flies right across the world. It has six wheels on each main leg, and those huge engines are some of the most powerful ever made."
+  },
+  "B77L": {
+   "fact": "It can carry over 100 tonnes - about as heavy as 70 cars.",
+   "story": "The 777 Freighter is a cargo version of the 777. It has no windows along the side, just a huge door at the back. Every day they carry parcels, flowers, fruit and even racehorses around the world."
+  },
+  "B772": {
+   "fact": "The 777 was the first airliner designed completely on computers.",
+   "story": "The Boeing 777-200 was built with help from the airlines that would fly it. British Airways has flown them since 1995."
+  },
+  "B789": {
+   "fact": "Its windows go dark at the push of a button - no blinds needed.",
+   "story": "The Boeing 787-9 Dreamliner is made mostly of carbon fibre. Its wings flex upwards in flight, and the cabin keeps the air more humid than older jets, so passengers feel less tired."
+  },
+  "B78X": {
+   "fact": "It's the longest Dreamliner - 68 metres.",
+   "story": "The 787-10 is the stretched Dreamliner, built for busy routes where lots of people want to fly the same way."
+  },
+  "B788": {
+   "fact": "The jagged edges on the back of its engines are called chevrons - they make it quieter.",
+   "story": "The 787-8 was the first Dreamliner. Its saw-tooth engine edges cut the noise, so neighbours of airports hear less."
+  },
+  "A346": {
+   "fact": "It's one of the longest airliners ever - 75 metres, longer than a jumbo.",
+   "story": "The Airbus A340-600 has four engines and a very long, thin body. Fewer fly every year, so it's becoming a rare spot."
+  },
+  "A339": {
+   "fact": "The 'neo' stands for New Engine Option.",
+   "story": "The A330neo is the modern version of the A330 with bigger, quieter engines and longer, curvier wingtips."
+  },
+  "A332": {
+   "fact": "The RAF fly the A330 as the Voyager, an air-to-air refuelling tanker.",
+   "story": "The Airbus A330-200 is a medium long-haul twin jet that has flown for nearly 30 years."
+  },
+  "A333": {
+   "fact": "An A330 once glided for 19 minutes with no engines and landed safely in the Azores.",
+   "story": "The A330-300 is the longer A330. It's a workhorse that carries passengers and also cargo in its belly on long flights."
+  },
+  "A124": {
+   "fact": "It can carry a whole train carriage inside.",
+   "story": "The Antonov An-124 Ruslan is one of the biggest cargo planes in the world. Its nose lifts up so huge loads can drive straight in, and it 'kneels' down on its front legs to make loading easier."
+  },
+  "EUFI": {
+   "fact": "It can 'supercruise' - fly faster than sound without using afterburners.",
+   "story": "The Eurofighter Typhoon is the RAF's main fighter jet, built by Britain, Germany, Italy and Spain together. Its little front wings are called canards."
+  },
+  "F35": {
+   "fact": "It can hover and land straight down like a helicopter.",
+   "story": "The F-35B Lightning is a stealth fighter. The RAF and Royal Navy fly them from RAF Marham and from the aircraft carriers HMS Queen Elizabeth and HMS Prince of Wales."
+  },
+  "A400": {
+   "fact": "Its propellers on each wing spin in opposite directions.",
+   "story": "The Airbus A400M Atlas is a big military transport. It can carry helicopters or armoured vehicles and land on rough dirt runways. The RAF fly theirs from Brize Norton."
+  },
+  "C17": {
+   "fact": "It can reverse on its own, using its engines.",
+   "story": "The Boeing C-17 Globemaster III is a huge military cargo jet that can land on short runways. The RAF has eight, all at Brize Norton."
+  },
+  "P8": {
+   "fact": "It's based on a Boeing 737, but it hunts submarines.",
+   "story": "The P-8 Poseidon is a maritime patrol aircraft. It flies low over the sea and drops listening buoys to track submarines. The RAF fly them from Lossiemouth in Scotland."
+  },
+  "E737": {
+   "fact": "The 'top hat' on its back is a radar that can see hundreds of miles.",
+   "story": "The E-7 Wedgetail is an airborne early-warning plane built from a Boeing 737. It watches the sky and directs other aircraft."
+  },
+  "H47": {
+   "fact": "Its two big rotors spin in opposite directions, so it doesn't need a tail rotor.",
+   "story": "The Boeing Chinook is a heavy-lift helicopter. It can carry vehicles hanging underneath it. The RAF fly the biggest fleet in Europe, from RAF Odiham, and its 'wokka wokka' sound is famous."
+  },
+  "H64": {
+   "fact": "Its gun is aimed by the pilot moving their head.",
+   "story": "The AH-64 Apache is an attack helicopter. The British Army flies them from Wattisham."
+  },
+  "EH10": {
+   "fact": "It has three engines.",
+   "story": "The AW101 Merlin is a big three-engined helicopter flown by the Royal Navy for submarine hunting and carrying troops."
+  },
+  "LYNX": {
+   "fact": "A Lynx set the helicopter speed record in 1986 - 249 mph.",
+   "story": "The Wildcat is the modern version of the famous Lynx helicopter, flown by the Army and Royal Navy."
+  },
+  "HAWK": {
+   "fact": "The Red Arrows fly Hawks.",
+   "story": "The BAE Hawk is a jet trainer. Every RAF fast-jet pilot learns on one, and the Red Arrows display team use them too."
+  },
+  "G12T": {
+   "fact": "It's the Grob 120TP - a turboprop, so it's faster than the Tutor.",
+   "story": "The Grob Prefect is the RAF's first-step trainer for new military pilots."
+  },
+  "G115": {
+   "fact": "Most air cadets and university air squadron pilots fly one first.",
+   "story": "The Grob Tutor is a small white training plane used by university air squadrons and air cadets to learn to fly."
+  },
+  "TEX2": {
+   "fact": "It has a turboprop engine but flies a bit like a fighter.",
+   "story": "The Beechcraft Texan II is the RAF's turboprop trainer, used before pilots move on to jets."
+  },
+  "B350": {
+   "fact": "Its RAF name is the Shadow.",
+   "story": "The Beechcraft King Air is a twin turboprop. The RAF fly special Shadow versions to watch what's happening on the ground."
+  },
+  "R135": {
+   "fact": "Its 'chipmunk cheeks' on the nose are full of listening equipment.",
+   "story": "The RC-135 Rivet Joint is a spy plane that listens to radio and radar signals. The RAF fly three from Waddington."
+  },
+  "F15": {
+   "fact": "An F-15 once landed safely with one wing missing.",
+   "story": "The F-15 Eagle is an American fighter. The US Air Force flies them from RAF Lakenheath in Suffolk."
+  },
+  "F16": {
+   "fact": "Its pilot sits under a bubble canopy with no frame in front of them.",
+   "story": "The F-16 Fighting Falcon is one of the most common fighter jets in the world. Pilots call it the Viper."
+  },
+  "K35R": {
+   "fact": "The first one flew in 1956 and many are still flying.",
+   "story": "The KC-135 Stratotanker refuels other planes in the air through a long boom. The US Air Force flies them from RAF Mildenhall."
+  },
+  "C30J": {
+   "fact": "The Hercules has been built since the 1950s, longer than any other military plane.",
+   "story": "The C-130J Hercules is a four-propeller military transport that can land on rough strips and drop supplies by parachute."
+  },
+  "V22": {
+   "fact": "It takes off like a helicopter and tilts its rotors forward to fly like a plane.",
+   "story": "The V-22 Osprey is a tiltrotor. The US Air Force flies them from RAF Mildenhall, and it's a rare and strange sight."
+  },
+  "H60": {
+   "fact": "It's named after the Native American leader Black Hawk.",
+   "story": "The Sikorsky UH-60 Black Hawk is the main US military helicopter, used for carrying troops and rescue."
+  },
+  "B52": {
+   "fact": "It first flew in 1952 and is planned to fly until the 2050s - a century of service.",
+   "story": "The B-52 Stratofortress is a huge eight-engined bomber, nicknamed the BUFF. They sometimes visit RAF Fairford in Gloucestershire."
+  },
+  "E3TF": {
+   "fact": "The spinning disc on its back is 9 metres wide and turns about six times a minute.",
+   "story": "The E-3 Sentry is an AWACS radar plane built from a Boeing 707. It watches the skies for hundreds of miles."
+  },
+  "B762": {
+   "fact": "The KC-46 Pegasus is a 767 that refuels other planes.",
+   "story": "This is a Boeing 767 airframe. Air forces turn them into refuelling tankers like the KC-46 Pegasus."
+  },
+  "EC35": {
+   "fact": "Many UK police and air ambulance helicopters are H135s.",
+   "story": "The Airbus H135 is a light twin-engined helicopter. Its tail rotor is hidden inside the tail fin (a 'fenestron'), which makes it safer and quieter."
+  },
+  "EC45": {
+   "fact": "Its back doors open like a van's, so a stretcher can slide straight in.",
+   "story": "The Airbus H145 is a bigger twin helicopter used by air ambulances, police and the military."
+  },
+  "A109": {
+   "fact": "It's one of the fastest light helicopters.",
+   "story": "The Leonardo AW109 is a sleek, fast helicopter used by air ambulances and VIPs."
+  },
+  "A139": {
+   "fact": "The UK's coastguard search-and-rescue fleet uses AW139s.",
+   "story": "The AW139 is a medium twin helicopter. You'll see them in red and white coastguard colours."
+  },
+  "A169": {
+   "fact": "Lots of UK air ambulances fly them.",
+   "story": "The AW169 is a modern twin helicopter, partly built in Yeovil in Somerset."
+  },
+  "A189": {
+   "fact": "Coastguard AW189s can winch people off ships in storms.",
+   "story": "The AW189 is the bigger coastguard rescue helicopter, flying from bases round the UK coast."
+  },
+  "S92": {
+   "fact": "It flies workers out to oil rigs in the North Sea.",
+   "story": "The Sikorsky S-92 is a big helicopter used for offshore work and coastguard rescue."
+  },
+  "R44": {
+   "fact": "It's the most popular helicopter in the world for private flying.",
+   "story": "The Robinson R44 is a small four-seat piston helicopter. Lots of pilots learn to fly helicopters in one."
+  },
+  "R22": {
+   "fact": "It weighs less than a family car.",
+   "story": "The Robinson R22 is a tiny two-seat training helicopter."
+  },
+  "R66": {
+   "fact": "It has a small jet-turbine engine.",
+   "story": "The Robinson R66 is the turbine-powered big sister of the R44."
+  },
+  "B06": {
+   "fact": "The JetRanger was the first helicopter to fly round the world solo.",
+   "story": "The Bell 206 JetRanger is a classic light helicopter, first flown in 1966."
+  },
+  "B407": {
+   "fact": "It has four rotor blades instead of the JetRanger's two.",
+   "story": "The Bell 407 is a modern version of the JetRanger, often used for TV news and tours."
+  },
+  "B505": {
+   "fact": "Its windows are huge for great views.",
+   "story": "The Bell 505 Jet Ranger X is a modern light helicopter used for training."
+  },
+  "AS50": {
+   "fact": "A Squirrel landed on the top of Mount Everest in 2005.",
+   "story": "The Airbus AS350 Squirrel is a light single-engine helicopter used for training and filming."
+  },
+  "AS55": {
+   "fact": "It's the twin-engined Squirrel.",
+   "story": "The AS355 Twin Squirrel is popular with charter companies and filming crews."
+  },
+  "G2CA": {
+   "fact": "Its tail rotor is hidden inside the tail, like a fan in a tube.",
+   "story": "The Guimbal Cabri G2 is a small French training helicopter."
+  },
+  "C152": {
+   "fact": "Thousands of pilots have done their first solo in a 152.",
+   "story": "The Cessna 152 is a little two-seat trainer, built since 1977."
+  },
+  "C172": {
+   "fact": "It's the most-built aircraft in history - over 44,000 made. One stayed airborne for 64 days in 1958, refuelled from a speeding truck!",
+   "story": "The Cessna 172 Skyhawk is a four-seat light plane. Its wings are on top, so you get a great view of the ground."
+  },
+  "C182": {
+   "fact": "It has a stronger engine and can carry four adults with bags.",
+   "story": "The Cessna 182 Skylane is the bigger, more powerful version of the 172."
+  },
+  "P28A": {
+   "fact": "It's called the Cherokee, after the Native American people.",
+   "story": "The Piper PA-28 is a low-wing four-seat plane, used by flying schools everywhere."
+  },
+  "PA18": {
+   "fact": "It can take off in less than 100 metres.",
+   "story": "The Piper Super Cub is a classic yellow taildragger loved by bush pilots."
+  },
+  "DA40": {
+   "fact": "Its body is made of composite plastic, not metal.",
+   "story": "The Diamond DA40 is a modern four-seat light plane, made in Austria."
+  },
+  "DA42": {
+   "fact": "It runs on jet fuel, not petrol.",
+   "story": "The Diamond DA42 Twin Star is a sleek twin-engined light plane."
+  },
+  "SR22": {
+   "fact": "It has its own parachute for the whole plane.",
+   "story": "The Cirrus SR22 is a fast four-seat plane. If something goes badly wrong, the pilot can pull a handle and the whole aircraft floats down under a parachute."
+  },
+  "SR20": {
+   "fact": "It also has the whole-plane parachute.",
+   "story": "The Cirrus SR20 is the smaller sister of the SR22."
+  },
+  "C42": {
+   "fact": "It's a microlight, so it weighs under 600 kg.",
+   "story": "The Ikarus C42 is one of the UK's favourite microlights."
+  },
+  "EV97": {
+   "fact": "It's built in the Czech Republic.",
+   "story": "The EuroStar EV97 is a small two-seat microlight."
+  },
+  "RV7": {
+   "fact": "People build these themselves, often in their garage.",
+   "story": "The Van's RV-7 is a home-built kit plane. It's fast and fun to fly."
+  },
+  "RV8": {
+   "fact": "It has two seats, one behind the other, like a fighter.",
+   "story": "The Van's RV-8 is a home-built aerobatic kit plane."
+  },
+  "DR40": {
+   "fact": "It's made of wood.",
+   "story": "The Robin DR400 is a French light plane with bent-up wingtips."
+  },
+  "PA34": {
+   "fact": "It's a twin, often used to train pilots to fly with two engines.",
+   "story": "The Piper Seneca is a six-seat twin-engined light plane."
+  },
+  "TOBA": {
+   "fact": "It's named after the Caribbean island of Tobago.",
+   "story": "The Socata TB10 Tobago is a French four-seat light plane."
+  },
+  "DHC1": {
+   "fact": "RAF pilots learned in these after the war - some still fly today.",
+   "story": "The de Havilland Chipmunk is a classic training plane from 1946."
+  },
+  "PC12": {
+   "fact": "It can land on gravel and grass strips.",
+   "story": "The Pilatus PC-12 is a Swiss single-turboprop plane used by flying doctors in Australia."
+  },
+  "GLEX": {
+   "fact": "It can fly from London to Tokyo without stopping.",
+   "story": "The Bombardier Global Express is a long-range business jet."
+  },
+  "GL7T": {
+   "fact": "It has a real bedroom inside.",
+   "story": "The Bombardier Global 7500 is one of the biggest business jets made just for private flying."
+  },
+  "GL5T": {
+   "fact": "It can fly over 5,000 nautical miles.",
+   "story": "The Bombardier Global 5000 is a long-range business jet."
+  },
+  "GLF6": {
+   "fact": "It flies at up to 51,000 ft, way above the airliners, and at nearly the speed of sound.",
+   "story": "The Gulfstream G650 is one of the fastest and longest-range business jets in the world."
+  },
+  "GLF5": {
+   "fact": "It can fly from New York to Tokyo non-stop.",
+   "story": "The Gulfstream V is a long-range business jet from the 1990s."
+  },
+  "CL35": {
+   "fact": "It has a big flat-floor cabin you can nearly stand up in.",
+   "story": "The Bombardier Challenger 350 is a popular medium business jet."
+  },
+  "CL60": {
+   "fact": "Its design grew into the CRJ regional airliners.",
+   "story": "The Challenger 600 is a wide-cabin business jet first flown in 1978."
+  },
+  "C56X": {
+   "fact": "It's one of the most popular business jets ever.",
+   "story": "The Cessna Citation Excel is a medium business jet."
+  },
+  "C68A": {
+   "fact": "It has a flat floor so passengers can stand up.",
+   "story": "The Cessna Citation Latitude is a mid-size business jet."
+  },
+  "C25M": {
+   "fact": "It can be flown by just one pilot.",
+   "story": "The Cessna Citation M2 is a small business jet."
+  },
+  "E55P": {
+   "fact": "It's been the best-selling light business jet for years.",
+   "story": "The Embraer Phenom 300 is a fast light jet from Brazil."
+  },
+  "E550": {
+   "fact": "It's named after the Praetorian Guard of Ancient Rome.",
+   "story": "The Embraer Praetor 600 is a mid-size business jet."
+  },
+  "FA7X": {
+   "fact": "It has three engines.",
+   "story": "The Dassault Falcon 7X is a French business jet built by the company that makes Rafale fighters."
+  },
+  "F2TH": {
+   "fact": "It's built by the makers of the Rafale fighter.",
+   "story": "The Dassault Falcon 2000 is a twin-engined business jet."
+  },
+  "PC24": {
+   "fact": "It's the first business jet built to land on grass and gravel.",
+   "story": "The Pilatus PC-24 is a Swiss jet nicknamed the Super Versatile Jet."
+  },
+  "LJ45": {
+   "fact": "The first Learjet was made in 1963 and became a symbol of the jet set.",
+   "story": "The Learjet 45 is a small, fast business jet."
+  },
+  "HDJT": {
+   "fact": "Its engines sit on top of the wings.",
+   "story": "The HondaJet is made by the same company that makes cars and motorbikes."
+  },
+  "PRM1": {
+   "fact": "Its body is made of carbon fibre.",
+   "story": "The Beechcraft Premier I is a small business jet."
+  },
+  "A319": {
+   "fact": "It's a shortened A320 - easyJet fly loads.",
+   "story": "The Airbus A319 is the shortest common member of the A320 family."
+  },
+  "A320": {
+   "fact": "It was the first airliner flown by a computer joystick (fly-by-wire).",
+   "story": "The Airbus A320 is one of the most common airliners in the world - one takes off somewhere every couple of seconds."
+  },
+  "A20N": {
+   "fact": "Its engines are so big they hang lower than the old A320's.",
+   "story": "The A320neo is the new-engine A320. It uses about a fifth less fuel."
+  },
+  "A321": {
+   "fact": "It's the longest of the A320 family.",
+   "story": "The Airbus A321 is a stretched A320 with extra doors over the wings."
+  },
+  "A21N": {
+   "fact": "Some versions can fly from the UK to the USA.",
+   "story": "The A321neo is the newest, longest A320 family jet."
+  },
+  "B738": {
+   "fact": "Ryanair flies hundreds of them.",
+   "story": "The Boeing 737-800 is one of the most common jets in Europe. The 737 is the best-selling airliner family ever."
+  },
+  "B38M": {
+   "fact": "Its engine covers have saw-tooth edges to cut noise.",
+   "story": "The Boeing 737 MAX 8 is the newest 737. Ryanair call their version the 'Gamechanger'."
+  },
+  "B752": {
+   "fact": "It's nicknamed the Flying Pencil.",
+   "story": "The Boeing 757-200 is long and thin with powerful engines. It's a favourite with plane spotters because so few are left."
+  },
+  "B763": {
+   "fact": "It was the first twin-engined jet allowed to fly long trips over the Atlantic.",
+   "story": "The Boeing 767-300 is a widebody jet, now often a cargo plane."
+  },
+  "E190": {
+   "fact": "It has a 'double bubble' body, so there are no middle seats.",
+   "story": "The Embraer E190 is a Brazilian regional jet with two seats each side."
+  },
+  "E195": {
+   "fact": "It's the biggest of the first E-Jets.",
+   "story": "The Embraer E195 is a regional jet with comfy 2-2 seating."
+  },
+  "AT76": {
+   "fact": "Its propellers are huge and turn slowly to save fuel.",
+   "story": "The ATR 72 is a regional turboprop used for short hops between airports."
+  },
+  "DH8D": {
+   "fact": "It's one of the fastest turboprop airliners.",
+   "story": "The Dash 8 Q400 is a Canadian turboprop. You'll hear its distinctive hum before you see it."
+  },
+  "CRJ9": {
+   "fact": "It started life as a business jet.",
+   "story": "The Bombardier CRJ900 is a long, thin regional jet with engines at the back."
+  },
+  "A10": {
+   "fact": "It's built around a giant gun.",
+   "story": "The A-10 Thunderbolt II, nicknamed the Warthog, is a tough ground-attack jet. Its gun's 'brrrt' sound is famous."
+  },
+  "BLCF": {
+   "fact": "It can swallow a whole 787 fuselage.",
+   "story": "The Boeing Dreamlifter is a 747 with a huge swollen body, used to fly Dreamliner parts to the factory."
+  },
+  "A337": {
+   "fact": "It's 63 metres long and can carry two A350 wings at once.",
+   "story": "The Airbus Beluga XL is a giant cargo plane that carries aircraft parts between Airbus factories. Its painted eyes and smile were chosen by the people who build them."
+  }
+ },
+ "airline": {
+  "BAW": {
+   "fact": "On the radio they're 'Speedbird', after the bird logo of Imperial Airways in the 1930s.",
+   "story": "British Airways is the UK's biggest airline, based at Heathrow. It flew Concorde from London to New York in under 3½ hours."
+  },
+  "SHT": {
+   "fact": "Their callsign 'Shuttle' comes from the old BA Shuttle between London and Scotland.",
+   "story": "These are British Airways flights within the UK, flown from Heathrow."
+  },
+  "EZY": {
+   "fact": "Its first ever flight, in 1995, was from Luton to Glasgow.",
+   "story": "easyJet is the UK's biggest low-cost airline, famous for its bright orange colours. Its whole fleet is Airbus A320-family jets."
+  },
+  "EJU": {
+   "fact": "easyJet Europe is based in Austria.",
+   "story": "These easyJet flights are run by its European company, set up after Brexit."
+  },
+  "RYR": {
+   "fact": "Ryanair flies more passengers than any other airline in Europe.",
+   "story": "Ryanair is an Irish low-cost airline with hundreds of Boeing 737s. Its callsign is simply 'Ryanair'."
+  },
+  "RUK": {
+   "fact": "Ryanair has flown more passengers in a year than any other European airline.",
+   "story": "Ryanair UK flies Ryanair's British routes."
+  },
+  "WZZ": {
+   "fact": "Wizz Air's planes are pink and purple.",
+   "story": "Wizz Air is a Hungarian low-cost airline that flies all over Europe."
+  },
+  "WUK": {
+   "fact": "Wizz Air UK started in 2018, based at Luton.",
+   "story": "Wizz Air UK flies Wizz routes from the UK."
+  },
+  "EXS": {
+   "fact": "On the radio they're 'Channex' - from the Channel Express company Jet2 grew out of.",
+   "story": "Jet2 flies holidaymakers from airports across the UK. Its planes have big red '2's on the tail."
+  },
+  "TOM": {
+   "fact": "On the radio they're 'Tomjet'.",
+   "story": "TUI Airways flies holiday flights from the UK, mostly in Boeing 737s and 787 Dreamliners."
+  },
+  "VIR": {
+   "fact": "Virgin's planes have 'Flying Lady' pin-up art on the nose, each with a different name.",
+   "story": "Virgin Atlantic flies long-haul from Heathrow and Manchester. Their jets have fun names like 'Ruby Tuesday'."
+  },
+  "LOG": {
+   "fact": "Loganair's callsign is 'Logan'. It flies the world's shortest scheduled flight - about 90 seconds between two Orkney islands.",
+   "story": "Loganair is Scotland's own airline, flying to tiny islands across the Highlands and Islands."
+  },
+  "EIN": {
+   "fact": "On the radio they're 'Shamrock', and every jet has a shamrock on the tail.",
+   "story": "Aer Lingus is Ireland's national airline, flying since 1936."
+  },
+  "EAI": {
+   "fact": "Emerald Airlines flies Aer Lingus Regional turboprops.",
+   "story": "These are Aer Lingus Regional flights, often between Ireland and the UK."
+  },
+  "KLM": {
+   "fact": "KLM is the oldest airline still flying under its original name - since 1919.",
+   "story": "KLM Royal Dutch Airlines flies from Amsterdam Schiphol. Business class passengers get a little Delft blue house filled with gin."
+  },
+  "KLC": {
+   "fact": "KLM Cityhopper flies Embraer jets.",
+   "story": "KLM Cityhopper links Amsterdam with airports across Europe, including lots of UK regional airports."
+  },
+  "AFR": {
+   "fact": "Air France flew Concorde too, from Paris to New York.",
+   "story": "Air France is France's national airline, based at Paris Charles de Gaulle."
+  },
+  "DLH": {
+   "fact": "Its crane logo has been on Lufthansa planes since 1918.",
+   "story": "Lufthansa is Germany's biggest airline, based at Frankfurt and Munich."
+  },
+  "SWR": {
+   "fact": "Swiss jets have the Swiss flag painted on the tail.",
+   "story": "Swiss International Air Lines flies from Zurich and Geneva."
+  },
+  "SAS": {
+   "fact": "SAS is owned by three countries - Denmark, Norway and Sweden.",
+   "story": "Scandinavian Airlines flies across Scandinavia and beyond."
+  },
+  "NOZ": {
+   "fact": "Norwegian jets have a famous person on each tail, like Roald Dahl or Freddie Mercury.",
+   "story": "Norwegian Air Shuttle is a low-cost airline. Its 'tail heroes' are famous Scandinavians and other heroes."
+  },
+  "FIN": {
+   "fact": "Finnair flies over the North Pole route to Asia.",
+   "story": "Finnair is Finland's airline, based in Helsinki."
+  },
+  "IBE": {
+   "fact": "Iberia's callsign is 'Iberia'.",
+   "story": "Iberia is Spain's national airline, based in Madrid."
+  },
+  "VLG": {
+   "fact": "Vueling is based in Barcelona.",
+   "story": "Vueling is a Spanish low-cost airline, part of the same group as British Airways."
+  },
+  "TAP": {
+   "fact": "TAP was founded in 1945 and flies more routes to Brazil than any other European airline.",
+   "story": "TAP Air Portugal flies from Lisbon."
+  },
+  "ICE": {
+   "fact": "Icelandair lets passengers stop in Iceland for free on the way to America.",
+   "story": "Icelandair flies between Europe and North America via Reykjavik."
+  },
+  "UAE": {
+   "fact": "Emirates flies more A380s than anyone else.",
+   "story": "Emirates is based in Dubai and flies the world's biggest fleet of A380 superjumbos."
+  },
+  "QTR": {
+   "fact": "Qatar Airways flies one of the longest non-stop routes - Doha to Auckland.",
+   "story": "Qatar Airways is based in Doha. Its tail has a purple oryx."
+  },
+  "ETD": {
+   "fact": "Etihad means 'union' in Arabic.",
+   "story": "Etihad Airways is the airline of Abu Dhabi."
+  },
+  "SIA": {
+   "fact": "Singapore Airlines once flew the first A380 passenger flight ever, in 2007.",
+   "story": "Singapore Airlines is famous for its service and its long flights, like Singapore to New York."
+  },
+  "CPA": {
+   "fact": "Cathay Pacific's callsign is 'Cathay'.",
+   "story": "Cathay Pacific is Hong Kong's main airline."
+  },
+  "AAL": {
+   "fact": "American Airlines is the world's biggest airline by fleet size.",
+   "story": "American Airlines flies from Heathrow to cities all over the USA."
+  },
+  "UAL": {
+   "fact": "United's callsign is 'United'.",
+   "story": "United Airlines is a giant US airline with a blue globe on its tail."
+  },
+  "DAL": {
+   "fact": "Delta is one of the oldest US airlines - it started by dusting crops with insecticide.",
+   "story": "Delta Air Lines is based in Atlanta, home to the world's busiest airport."
+  },
+  "ACA": {
+   "fact": "Air Canada's tail has a red maple leaf.",
+   "story": "Air Canada is Canada's largest airline."
+  },
+  "QFA": {
+   "fact": "The flying kangaroo has been on Qantas planes since 1944.",
+   "story": "Qantas is Australia's national airline. It flies non-stop from London to Perth - over 17 hours."
+  },
+  "FDX": {
+   "fact": "FedEx has the biggest fleet of cargo planes in the world.",
+   "story": "FedEx flies parcels round the world, with a giant hub in Memphis, USA."
+  },
+  "UPS": {
+   "fact": "UPS's main air hub in Louisville sorts over 400,000 parcels an hour.",
+   "story": "UPS Airlines flies parcels worldwide in brown and gold jets."
+  },
+  "DHK": {
+   "fact": "DHL's UK base is at East Midlands Airport, busiest at night.",
+   "story": "DHL Air is the UK cargo airline of DHL. Most of its flights happen while you sleep."
+  },
+  "BCS": {
+   "fact": "European Air Transport flies DHL planes from Leipzig.",
+   "story": "These DHL parcel flights come from the huge DHL hub in Leipzig, Germany."
+  },
+  "CLX": {
+   "fact": "Cargolux is from Luxembourg, one of Europe's smallest countries.",
+   "story": "Cargolux is a cargo-only airline flying giant Boeing 747 freighters."
+  },
+  "GTI": {
+   "fact": "On the radio they're 'Giant'.",
+   "story": "Atlas Air flies cargo 747s for companies like Amazon and DHL."
+  },
+  "RRR": {
+   "fact": "'Ascot' is the callsign of RAF transport flights.",
+   "story": "These are Royal Air Force flights, like the Voyager tankers and A400M transports from Brize Norton."
+  },
+  "RCH": {
+   "fact": "'Reach' is the callsign of US Air Force transport planes.",
+   "story": "These are US Air Force cargo and tanker flights, often heading to or from Mildenhall."
+  },
+  "MSR": {
+   "fact": "EgyptAir's logo is Horus, the falcon-headed god of the sky.",
+   "story": "EgyptAir is the national airline of Egypt."
+  },
+  "SAA": {
+   "fact": "On the radio they're 'Springbok'.",
+   "story": "South African Airways flies from Johannesburg."
+  },
+  "ETH": {
+   "fact": "Ethiopian is Africa's largest airline.",
+   "story": "Ethiopian Airlines flies from Addis Ababa to the whole world."
+  },
+  "THY": {
+   "fact": "Turkish Airlines flies to more countries than any other airline.",
+   "story": "Turkish Airlines is based at Istanbul's huge new airport."
+  }
+ },
+ "kind": {
+  "police": {
+   "fact": "Police helicopter cameras can see a person's body heat in total darkness.",
+   "story": "The National Police Air Service flies helicopters and planes to help police on the ground - finding missing people and chasing criminals. Their callsign begins 'NPAS'."
+  },
+  "ambulance": {
+   "fact": "Air ambulances are mostly paid for by charity donations.",
+   "story": "Air ambulance helicopters carry doctors and paramedics to emergencies and fly patients to hospital fast. Most UK ones are charities."
+  },
+  "coastguard": {
+   "fact": "UK coastguard helicopters have callsigns starting 'Rescue'.",
+   "story": "HM Coastguard search-and-rescue helicopters rescue people at sea, on cliffs and up mountains, day and night."
+  },
+  "fire": {
+   "fact": "Firefighting planes can scoop up water by skimming over lakes.",
+   "story": "Some aircraft help fight fires from the air - by spotting fires or dropping water."
+  },
+  "border": {
+   "fact": "Border Force watches the UK coast from the air.",
+   "story": "Border Force planes patrol the seas around the UK."
+  },
+  "military": {
+   "fact": "Military planes often switch off their trackers, so spotting one is a treat.",
+   "story": "Air force, army and navy aircraft fly training flights, transport and patrols."
+  }
+ },
+ "maker": {
+  "Airbus": {
+   "fact": "The wings for most Airbus airliners are built in Broughton, North Wales.",
+   "story": "Airbus is a European plane maker, with factories in France, Germany, Spain and the UK."
+  },
+  "Boeing": {
+   "fact": "Boeing's 747 factory in Everett is the biggest building in the world by volume.",
+   "story": "Boeing is an American plane maker, building airliners since the 1950s."
+  },
+  "Embraer": {
+   "fact": "Embraer is Brazil's plane maker - the third biggest airliner maker in the world.",
+   "story": "Embraer builds regional jets, business jets and military planes."
+  },
+  "Bombardier": {
+   "fact": "Bombardier started out making snowmobiles.",
+   "story": "Bombardier is a Canadian company famous for its Global and Challenger business jets."
+  },
+  "ATR": {
+   "fact": "ATR is a team-up between Airbus and Leonardo.",
+   "story": "ATR builds turboprop airliners in Toulouse, France."
+  },
+  "Cessna": {
+   "fact": "Cessna has built more planes than any other company.",
+   "story": "Cessna makes light planes and Citation business jets in Kansas, USA."
+  },
+  "Piper": {
+   "fact": "The famous Piper Cub was painted bright 'Cub Yellow'.",
+   "story": "Piper makes light planes in Florida, USA."
+  },
+  "Diamond": {
+   "fact": "Diamond planes are made from composite plastic.",
+   "story": "Diamond Aircraft builds modern training planes in Austria."
+  },
+  "Cirrus": {
+   "fact": "Every Cirrus has a parachute for the whole plane.",
+   "story": "Cirrus makes fast, modern light planes and the Vision Jet in Minnesota, USA."
+  },
+  "Gulfstream": {
+   "fact": "Gulfstream jets have big oval windows.",
+   "story": "Gulfstream builds luxury business jets in Savannah, Georgia."
+  },
+  "Dassault": {
+   "fact": "Dassault also builds the Rafale fighter jet.",
+   "story": "Dassault Aviation is French and makes Falcon business jets."
+  },
+  "Pilatus": {
+   "fact": "Pilatus is named after a mountain near its factory in Switzerland.",
+   "story": "Pilatus builds turboprops and the PC-24 jet."
+  },
+  "Robinson": {
+   "fact": "Robinson is the world's top maker of civil helicopters.",
+   "story": "Robinson Helicopter Company makes small piston and turbine helicopters in California."
+  },
+  "Leonardo": {
+   "fact": "Leonardo is named after Leonardo da Vinci, who sketched a helicopter in the 1480s.",
+   "story": "Leonardo is an Italian company that builds helicopters, including some in Yeovil, Somerset."
+  },
+  "Airbus Helicopters": {
+   "fact": "It used to be called Eurocopter.",
+   "story": "Airbus Helicopters builds police, ambulance and rescue helicopters."
+  },
+  "Beechcraft": {
+   "fact": "Beechcraft's King Air has been built since 1964.",
+   "story": "Beechcraft makes turboprops and light planes in Kansas, USA."
+  },
+  "Lockheed": {
+   "fact": "Lockheed's secret 'Skunk Works' built the SR-71 Blackbird.",
+   "story": "Lockheed Martin builds the F-35, the Hercules and other military aircraft."
+  },
+  "Eurofighter": {
+   "fact": "Four countries build the Typhoon together.",
+   "story": "Eurofighter is a team of companies from the UK, Germany, Italy and Spain."
+  }
+ },
+ "region": {
+  "Europe": {
+   "fact": "Europe has some of the busiest skies on Earth.",
+   "story": "Airlines from all over Europe fly over the UK every day."
+  },
+  "Middle East": {
+   "fact": "Dubai airport is one of the busiest for international passengers.",
+   "story": "Big Gulf airlines connect Europe with Asia and Australia."
+  },
+  "Asia": {
+   "fact": "Some flights from Asia to London last over 13 hours.",
+   "story": "Asian airlines fly the long way round to reach the UK."
+  },
+  "The Americas": {
+   "fact": "London to New York is one of the busiest long-haul routes in the world.",
+   "story": "Airlines from North and South America cross the Atlantic to the UK."
+  },
+  "Africa": {
+   "fact": "Ethiopian Airlines is Africa's biggest airline.",
+   "story": "Airlines from across Africa link it with the UK and Europe."
+  },
+  "Oceania": {
+   "fact": "Qantas flies non-stop from Perth to London - over 17 hours.",
+   "story": "Airlines from Australia, New Zealand and the Pacific Islands fly the longest trips of all."
+  }
+ },
+ "badge": {
+  "First spot": {
+   "fact": "Over 100,000 flights take off around the world every day.",
+   "story": "Every great plane spotter started with just one plane. This was yours!"
+  },
+  "Sticker starter": {
+   "fact": "There are over 5,000 airlines in the world.",
+   "story": "You've collected 10 different airlines flying over home."
+  },
+  "Globetrotter": {
+   "fact": "Every airline has its own three-letter code - BAW is British Airways, EZY is easyJet.",
+   "story": "25 airlines from all over the world have flown over your house."
+  },
+  "Airline legend": {
+   "fact": "Pilots learn the radio callsigns of hundreds of airlines.",
+   "story": "50 airlines! That's a proper spotter's collection."
+  },
+  "Plane nerd": {
+   "fact": "Every aircraft type has a four-letter code, like A320 or B738.",
+   "story": "You've spotted 15 different kinds of aircraft."
+  },
+  "Aircraft expert": {
+   "fact": "Over 1,000 different aircraft types are flying today.",
+   "story": "40 kinds of aircraft - you really know your planes now."
+  },
+  "Jumbo hunter": {
+   "fact": "A 747 has about six million parts.",
+   "story": "You've spotted a jumbo - the Queen of the Skies or the A380 superjumbo. Fewer fly every year, so each one is special."
+  },
+  "Chopper spotter": {
+   "fact": "Helicopters can fly backwards and sideways.",
+   "story": "You spotted a helicopter. Most low-flying ones are police, air ambulance or training flights."
+  },
+  "Eagle eye": {
+   "fact": "Military jets often fly with their trackers turned off.",
+   "story": "You spotted a military aircraft - not easy, as many don't show up at all."
+  },
+  "Sky high": {
+   "fact": "At 40,000 ft the air outside is about -56°C.",
+   "story": "You spotted a plane flying above 40,000 ft - higher than Mount Everest, and higher than most airliners go."
+  },
+  "Speed demon": {
+   "fact": "A jet stream tailwind can push planes over 800 mph across the ground.",
+   "story": "You spotted a plane going over 600 mph across the ground."
+  },
+  "Right overhead": {
+   "fact": "Most jets above you are 6 to 7 miles up.",
+   "story": "A plane flew within half a mile of your house."
+  },
+  "Busy sky": {
+   "fact": "On the busiest summer days, UK air traffic control handles over 8,000 flights.",
+   "story": "100 planes over home in one day!"
+  },
+  "Centurion": {
+   "fact": "If you spotted a plane every minute it would take nearly 17 hours to see 1,000.",
+   "story": "1,000 planes spotted from home. Amazing!"
+  },
+  "Night owl": {
+   "fact": "Many night flights carry post and parcels.",
+   "story": "You spotted a plane between midnight and 4am, when most of the country is asleep."
+  },
+  "Early bird": {
+   "fact": "The first flights of the day often leave around 6am.",
+   "story": "You spotted a plane between 5 and 6am."
+  },
+  "On a roll": {
+   "fact": "Some spotters have kept logbooks for 50 years or more.",
+   "story": "Seven days in a row of spotting planes."
+  },
+  "Old friend": {
+   "fact": "Some planes fly the same route several times a day.",
+   "story": "You saw the very same aircraft on 5 different days - it's practically a neighbour."
+  },
+  "Double decker day": {
+   "fact": "The 747 and the A380 are the only double-deck airliners ever to fly passengers in big numbers.",
+   "story": "A Boeing 747 and an Airbus A380 on the same day - both of the double deckers."
+  },
+  "Buzzed": {
+   "fact": "Planes landing are usually about 1,000 ft up when they're three miles from the runway.",
+   "story": "A plane flew under 1,500 ft within 2 miles of you - close enough to read the registration!"
+  },
+  "Speedbird": {
+   "fact": "The Speedbird logo was designed in 1932.",
+   "story": "British Airways flights say 'Speedbird' on the radio instead of 'British Airways'. It comes from the old bird logo of Imperial Airways."
+  },
+  "Super": {
+   "fact": "The A380 needs a bigger gap behind it than any other plane, because its wake is so strong.",
+   "story": "Pilots of heavy jets add 'Heavy' to their callsign. The A380 is so big it says 'Super' instead."
+  },
+  "Heavy metal": {
+   "fact": "A 'Heavy' is any plane that can weigh 136 tonnes or more on take-off.",
+   "story": "You've spotted 10 kinds of 'Heavy' jet - the big widebodies that add 'Heavy' to their callsign."
+  },
+  "Squawk 7000": {
+   "fact": "A squawk is a four-digit code the pilot dials into the transponder.",
+   "story": "Small planes flying by sight, not talking to air traffic control, squawk 7000 in the UK."
+  },
+  "Night freight": {
+   "fact": "East Midlands Airport is busiest in the middle of the night.",
+   "story": "A cargo plane between midnight and 4am - parcels flying while you sleep."
+  },
+  "Palindrome": {
+   "fact": "Callsigns are chosen by the airline, so some are deliberately fun.",
+   "story": "A callsign that reads the same forwards and backwards."
+  },
+  "Jet stream rider": {
+   "fact": "The jet stream is a river of wind about 6 miles up that can blow over 200 mph.",
+   "story": "A plane went over 700 mph across the ground - riding the jet stream."
+  },
+  "Edge of space": {
+   "fact": "Concorde cruised at around 60,000 ft.",
+   "story": "A plane above 45,000 ft - usually a business jet, as they fly higher than airliners."
+  },
+  "Double trouble": {
+   "fact": "A Chinook can carry around 55 troops.",
+   "story": "You spotted a twin-rotor Chinook."
+  },
+  "Secret watcher": {
+   "fact": "The E-3's radar can see planes over 200 miles away.",
+   "story": "You spotted a spy or radar plane, like the E-3 Sentry or the RC-135 Rivet Joint."
+  },
+  "Storm chaser": {
+   "fact": "Planes are hit by lightning about once a year, and they're built to cope.",
+   "story": "You spotted a plane while a thunderstorm was nearby."
+  },
+  "Say again?": {
+   "fact": "'Say again' is what pilots and controllers say when they didn't hear something.",
+   "story": "You've heard five airlines with famous radio callsigns, like Shamrock, Dynasty or Channex."
+  },
+  "Reach": {
+   "fact": "'Reach' flights often carry troops and kit across the Atlantic.",
+   "story": "A US Air Force transport flight - callsign Reach."
+  },
+  "Ascot": {
+   "fact": "Most Ascot flights start from RAF Brize Norton in Oxfordshire.",
+   "story": "An RAF transport flight - callsign Ascot."
+  },
+  "Spotter of the month": {
+   "fact": "Spotters at Heathrow sometimes log every single movement of the day.",
+   "story": "30 days in a row of spotting planes!"
+  },
+  "Mayday": {
+   "fact": "Squawk 7700 means general emergency - the whole air traffic system sees it instantly.",
+   "story": "A plane squawked 7700, the emergency code. Most emergencies end with a safe landing."
+  },
+  "Radio silence": {
+   "fact": "A plane with no radio can still get instructions from coloured light signals from the tower.",
+   "story": "A plane squawked 7600, which means its radio has stopped working."
+  },
+  "Royal flight": {
+   "fact": "Royal flights get their own protected airspace, called 'Purple' airspace.",
+   "story": "You spotted the King's Flight, which flies the Royal Family."
+  },
+  "Whale watcher": {
+   "fact": "The Beluga's cargo hold is bigger than any other cargo plane's.",
+   "story": "You spotted an Airbus Beluga, the whale-shaped plane that carries Airbus parts."
+  },
+  "Dreamlifter": {
+   "fact": "Only four Dreamlifters were ever built.",
+   "story": "You spotted the Boeing Dreamlifter, which carries 787 parts."
+  },
+  "Giant of giants": {
+   "fact": "The An-225 'Mriya' was the biggest plane ever built, until it was destroyed in 2022.",
+   "story": "You spotted an Antonov, one of the biggest cargo planes in the world."
+  },
+  "Tilt!": {
+   "fact": "The Osprey can fly about twice as fast as a helicopter.",
+   "story": "You spotted a V-22 Osprey, the plane that tilts its rotors."
+  },
+  "Battle of Britain": {
+   "fact": "The Battle of Britain Memorial Flight is based at RAF Coningsby.",
+   "story": "You spotted a historic warbird, like a Spitfire, Hurricane or Lancaster."
+  },
+  "Hail to the Chief": {
+   "fact": "Air Force One can be refuelled in the air.",
+   "story": "Any US Air Force plane carrying the President is called Air Force One."
+  },
+  "Flight level 500": {
+   "fact": "'Flight level 500' means 50,000 ft.",
+   "story": "A plane above 50,000 ft - way above the airliners."
+  },
+  "Brrrt!": {
+   "fact": "The A-10's gun fires 65 rounds a second.",
+   "story": "You spotted an A-10 Warthog."
+  },
+  "Stratofortress": {
+   "fact": "Three generations of the same family have flown B-52s.",
+   "story": "You spotted a B-52 bomber - a 1950s design still flying today."
+  },
+  "Santa's escort": {
+   "fact": "NORAD has 'tracked' Santa every Christmas Eve since 1955.",
+   "story": "You spotted a plane on Christmas Eve night. Perhaps it was escorting Santa!"
+  },
+  "Air force fan": {
+   "fact": "The RAF is the oldest independent air force in the world, formed in 1918.",
+   "story": "You've spotted 5 kinds of military aircraft."
+  },
+  "Giant hunter": {
+   "fact": "The A380 is over 72 metres long.",
+   "story": "6 giants of the sky spotted."
+  },
+  "Hero helper": {
+   "fact": "Air ambulances in the UK fly thousands of missions every year.",
+   "story": "3 kinds of emergency aircraft spotted."
+  },
+  "World explorer": {
+   "fact": "Flights over the UK come from every continent except Antarctica.",
+   "story": "Airlines from every continent have flown over your house."
+  },
+  "Factory tour": {
+   "fact": "There are only a handful of companies that build big airliners.",
+   "story": "Planes from 10 different makers."
+  },
+  "Collector": {
+   "fact": "Completing a set is the best feeling in spotting.",
+   "story": "You completed a whole collection!"
+  },
+  "Lucky spotter": {
+   "fact": "Special liveries can take a whole week to paint.",
+   "story": "You found a secret special livery."
+  }
+ }
+}

@@ -1,0 +1,6 @@
+config.json
+config.json.tmp
+logbook.json
+tracking.json
+licence.json
+__pycache__/

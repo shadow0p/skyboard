@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SkyBoard · Modern</title>
+<style>
+  :root{--navy:#061a33;--band1:#0b2547;--band2:#09203e;--yellow:#ffd200;--white:#f4f7fb;--grey:#8fa3bf;
+        --green:#26c281;--blue:#3fa9ff;--orange:#ff9f1c;--red:#ff4d5a}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--navy);color:var(--white);overflow:hidden;cursor:none;
+    font-family:"Inter","Helvetica Neue","Liberation Sans",Arial,sans-serif}
+  body{display:flex;flex-direction:column}
+  #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 2s;z-index:9}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:2.2vh 2.4vw;
+    background:linear-gradient(#0e3263,#082447);border-bottom:.5vh solid var(--yellow)}
+  .title{display:flex;align-items:center;gap:1.4vw}
+  .icon{width:7vh;height:7vh;border-radius:1vh;background:var(--yellow);color:var(--navy);
+    display:grid;place-items:center;font-size:4.6vh;transform:rotate(0)}
+  .title h1{font-size:5.6vh;font-weight:800;letter-spacing:.04em;color:var(--white)}
+  .title h2{font-size:2.2vh;font-weight:500;color:var(--grey);margin-top:.3vh;letter-spacing:.06em}
+  .clock{text-align:right}
+  .clock .t{font-size:6.4vh;font-weight:700;color:var(--yellow);font-variant-numeric:tabular-nums;line-height:1}
+  .clock .d{font-size:2vh;color:var(--grey);margin-top:.6vh;letter-spacing:.08em;text-transform:uppercase}
+
+  .cols,.row{display:grid;grid-template-columns:13vw 16vw 1fr 1fr 17vw 11vw 13vw;align-items:center;
+    padding:0 2.4vw;column-gap:1.2vw}
+  .cols{height:5vh;font-size:1.8vh;font-weight:700;letter-spacing:.14em;color:var(--grey);background:#051427}
+  #rows{flex:1;display:flex;flex-direction:column}
+  .row{flex:1;max-height:calc(76vh / var(--rows, 8));font-size:clamp(2.6vh, calc(26vh / var(--rows, 8)), 4.2vh);border-bottom:1px solid #ffffff10;position:relative}
+  .row:nth-child(odd){background:var(--band1)} .row:nth-child(even){background:var(--band2)}
+  .row.enter{animation:enter .7s ease-out}
+  @keyframes enter{from{opacity:0;transform:translateX(3vw)}to{opacity:1;transform:none}}
+  .fl{font-weight:800;color:var(--yellow);font-variant-numeric:tabular-nums;letter-spacing:.03em;
+    font-size:min(1em, 2.6vw);white-space:nowrap;overflow:hidden}
+  .al{display:flex;align-items:center;gap:.8vw;min-width:0}
+  .chip{flex:none;width:4.4vh;height:4.4vh;border-radius:.6vh;display:grid;place-items:center;
+    font-size:1.5vh;font-weight:800;color:#fff;letter-spacing:.02em}
+  .al span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:2.4vh;color:#d5deea}
+  .city{min-width:0}
+  .city b{display:block;font-weight:700;font-size:2.8vh;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .city i{font-style:normal;font-size:1.8vh;color:var(--grey);letter-spacing:.1em}
+  .ac{font-size:2.3vh;color:#cfe3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ht{font-size:2.6vh;font-variant-numeric:tabular-nums;text-align:right}
+  .ht small{display:block;font-size:1.7vh;color:var(--grey)}
+  .st{justify-self:end;text-align:center}
+  .pill{display:inline-block;min-width:10vw;padding:.7vh 1vw;border-radius:.6vh;font-size:2vh;font-weight:800;
+    letter-spacing:.1em}
+  .pill.OVERHEAD{background:var(--green);color:#03231a;animation:blink 1.2s steps(2) infinite}
+  .pill.CLIMBING{background:var(--blue);color:#021a33}
+  .pill.DESCENT{background:var(--orange);color:#2a1700}
+  .pill.LANDING{background:var(--red);color:#fff}
+  .pill.CRUISING{background:#ffffff1f;color:var(--white)}
+  .st small{display:block;font-size:1.7vh;color:var(--grey);margin-top:.5vh;font-variant-numeric:tabular-nums}
+  @keyframes blink{50%{filter:brightness(1.35)}}
+  .empty{flex:1;display:grid;place-items:center;color:var(--grey);font-size:3.4vh}
+
+  footer{height:5.4vh;background:var(--yellow);color:var(--navy);display:flex;align-items:center;overflow:hidden;
+    font-weight:700;font-size:2.3vh;white-space:nowrap}
+  footer .tag{background:var(--navy);color:var(--yellow);height:100%;display:flex;align-items:center;
+    padding:0 1.6vw;letter-spacing:.12em;flex:none;z-index:1}
+  #ticker{display:inline-block;padding-left:100%;animation:tick 40s linear infinite}
+  @keyframes tick{to{transform:translateX(-100%)}}
+
+  /* one plane at a time */
+  #one{display:none;flex:1;flex-direction:column;justify-content:center;padding:3vh 4vw;gap:3.2vh;
+    background:linear-gradient(var(--band1),var(--navy))}
+  body.one .cols,body.one #rows{display:none} body.one #one{display:flex}
+  #one.enter{animation:enter .7s ease-out}
+  .o-top{display:flex;align-items:center;gap:2.4vw}
+  .o-top .chip{width:min(13vh,8vw);height:min(13vh,8vw);border-radius:1.4vh;font-size:min(4.4vh,2.8vw)}
+  .o-fl{font-size:min(14vh,9vw);font-weight:800;color:var(--yellow);line-height:1;letter-spacing:.02em}
+  .o-al{font-size:min(4.4vh,2.8vw);color:#d5deea;margin-top:.8vh}
+  .o-top .pill{margin-left:auto;font-size:min(3.6vh,2.2vw);min-width:16vw;padding:1.2vh 1.6vw;text-align:center}
+  .o-route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:2vw;
+    border-top:1px solid #ffffff1a;border-bottom:1px solid #ffffff1a;padding:3vh 0}
+  .o-end b{display:block;font-size:min(9vh,5.6vw);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .o-end i{font-style:normal;font-size:min(3.8vh,2.4vw);color:var(--grey);letter-spacing:.12em}
+  .o-end.r{text-align:right}
+  .o-arrow{font-size:min(9vh,5.6vw);color:var(--yellow)}
+  .o-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:2vw}
+  .o-stats div{font-size:min(5.4vh,3.4vw);font-weight:700;font-variant-numeric:tabular-nums}
+  .o-stats small{display:block;font-size:min(2.2vh,1.4vw);color:var(--grey);letter-spacing:.16em;font-weight:700;margin-bottom:.6vh}
+  .o-dots{display:flex;gap:1vw;justify-content:center}
+  .o-dots i{width:1.4vh;height:1.4vh;border-radius:50%;background:#ffffff26}
+  .o-dots i.on{background:var(--yellow)}
+
+/* airline logos: image on a light plate (logos are made for white), or a colour badge with the code */
+.lg{display:inline-flex;flex:none;align-items:center;justify-content:center;overflow:hidden;vertical-align:middle;
+  background:#f4f1ea;border-radius:.35em;box-sizing:border-box}
+.lg img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lg.kb{background:none!important;padding:0!important}
+.lgb{background:var(--c);color:#fff;font-weight:800;letter-spacing:.04em;text-shadow:0 1px 2px #0006}
+
+  /* airport screens put the logo on a white tile at the start of each row */
+  .lg.chip{width:10vh;height:4.6vh;padding:.45vh .7vh;border-radius:.6vh}
+  .lgb.chip{font-size:1.9vh}
+  .lg.big{width:min(30vh,18vw);height:min(13vh,8vw);padding:1.2vh 1.6vh;border-radius:1.4vh}
+  .lgb.big{font-size:min(5.5vh,3.4vw)}
+
+  .o-prog{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.6vw;margin-top:-1vh}
+  .o-prog b{font-size:min(3.6vh,2.2vw);color:#d5deea}
+  .o-track{position:relative;height:1.1vh;border-radius:1vh;background:#ffffff1f}
+  .o-fill{position:absolute;inset:0 auto 0 0;border-radius:1vh;background:linear-gradient(90deg,#ffd23f99,var(--yellow));transition:width 1s}
+  .o-pl{position:absolute;top:50%;transform:translate(-50%,-52%) rotate(0deg);font-size:min(4.4vh,2.8vw);color:var(--yellow);
+    transition:left 1s;text-shadow:0 0 1.4vh #ffd23f88}
+  .o-eta{text-align:center;color:var(--grey);font-size:min(3vh,1.9vw);margin-top:-1.4vh;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<div id="dim"></div>
+<header>
+  <div class="title">
+    <div class="icon">✈</div>
+    <div><h1 id="title">OVERHEAD NOW</h1><h2 id="sub">LIVE FLIGHTS NEAR HOME</h2></div>
+  </div>
+  <div class="clock"><div class="t" id="clock">--:--</div><div class="d" id="date"></div></div>
+</header>
+<div class="cols"><div>FLIGHT</div><div>AIRLINE</div><div>FROM</div><div>TO</div><div>AIRCRAFT</div><div style="text-align:right">HEIGHT</div><div style="text-align:right">STATUS</div></div>
+<div id="rows"><div class="empty">Looking for planes…</div></div>
+<div id="one"><div class="empty">Looking for planes…</div></div>
+<footer><div class="tag">LIVE</div><div style="overflow:hidden;flex:1"><span id="ticker">Waiting for planes…</span></div></footer>
+
+<script src="lookups.js"></script>
+<script src="common.js"></script>
+<script src="idle.js"></script>
+<script src="router.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+let seen = new Set();
+
+function cityCell(code, city) {
+  return `<div class="city"><b>${city || code || "—"}</b><i>${city ? (code || "") : ""}</i></div>`;
+}
+
+function render(d) {
+  const planes = (d.planes || []).slice(0, Math.min(SB.CFG.max_rows || 9, 9));
+  if (!planes.length) { $("rows").innerHTML = `<div class="empty">The sky is quiet right now</div>`; return; }
+  const now = new Set();
+  $("rows").innerHTML = planes.map(p => {
+    const r = p.route || {}, key = p.hex || p.callsign, st = SB.status(p);
+    now.add(key);
+    const cs = p.callsign || p.reg || p.hex;
+    return `<div class="row${seen.has(key) ? "" : " enter"}">
+      <div class="fl">${cs}</div>
+      <div class="al">${logoHTML(p, "chip")}<span>${SB.airline(p) || p.reg || ""}</span></div>
+      ${cityCell(r.from, r.from_city)}
+      ${cityCell(r.to, r.to_city)}
+      <div class="ac">${SB.typeName(p.type)}</div>
+      <div class="ht">${SB.alt(p.alt_ft)}<small>${SB.speed(p.speed_kt)}</small></div>
+      <div class="st"><span class="pill ${st}">${st}</span><small>${SB.dist(p.dist_nm)} ${SB.compass(p.bearing)}</small></div>
+    </div>`;
+  }).join("");
+  seen = now;
+
+  const c = planes[0], r = c.route || {};
+  const bits = [`Closest: ${c.callsign || c.reg} ${SB.airline(c)} ${r.from_city ? "from " + r.from_city : ""} ${r.to_city ? "to " + r.to_city : ""} · ${SB.typeName(c.type)} at ${SB.alt(c.alt_ft)}`,
+                `${d.count} planes within range`, SB.sourceLabel(d)];
+  const t = bits.join("   ✈   ");
+  if ($("ticker").textContent !== t) $("ticker").textContent = t;
+}
+
+// ---- one plane at a time
+const ONE = { planes: [], idx: 0, key: null, shown: null };
+function renderOne() {
+  const list = ONE.planes;
+  if (!list.length) { $("one").innerHTML = `<div class="empty">The sky is quiet right now</div>`; ONE.shown = null; return; }
+  let i = list.findIndex(p => (p.hex || p.callsign) === ONE.key);
+  if (i < 0) i = Math.min(ONE.idx, list.length - 1);
+  const p = list[i], r = p.route || {}, st = SB.status(p), cs = p.callsign || p.reg || p.hex;
+  ONE.idx = i; ONE.key = p.hex || p.callsign;
+  const end = (code, city, cls) => `<div class="o-end ${cls}"><b>${city || code || "Unknown"}</b><i>${city ? (code || "") : ""}</i></div>`;
+  $("one").innerHTML = `
+    <div class="o-top">
+      ${logoHTML(p, "big")}
+      <div><div class="o-fl">${cs}</div><div class="o-al">${SB.airline(p) || p.reg || ""}</div></div>
+      <span class="pill ${st}">${st}</span>
+    </div>
+    <div class="o-route">${end(r.from, r.from_city, "")}<div class="o-arrow">✈</div>${end(r.to, r.to_city || (r.ground ? "On the ground" : ""), "r")}</div>
+    ${p.journey ? `<div class="o-prog"><b>${r.from || ""}</b><div class="o-track"><div class="o-fill" style="width:${p.journey.pct}%"></div>
+      <div class="o-pl" style="left:${p.journey.pct}%">✈</div></div><b>${r.to || ""}</b></div>
+      <div class="o-eta">${journeyText(p.journey, SB.CFG.units === "metric")}</div>` : ""}
+    <div class="o-stats">
+      <div><small>AIRCRAFT</small>${SB.typeName(p.type) || "Unknown"}</div>
+      <div><small>HEIGHT</small>${SB.alt(p.alt_ft)}</div>
+      <div><small>SPEED</small>${SB.speed(p.speed_kt)}</div>
+      <div><small>HEADING</small>${SB.heading(p.track)}</div>
+    </div>
+    `;
+  if (ONE.shown !== ONE.key) { const o = $("one"); o.classList.remove("enter"); void o.offsetWidth; o.classList.add("enter"); }
+  ONE.shown = ONE.key;
+}
+function nextOne() {
+  if (!ONE.planes.length) return;
+  ONE.idx = (ONE.idx + 1) % ONE.planes.length;
+  ONE.key = ONE.planes[ONE.idx].hex || ONE.planes[ONE.idx].callsign;
+  renderOne();
+}
+
+async function poll() {
+  try {
+    const d = await SB.overhead();
+    if (SB.CFG.board_view === "one") { ONE.planes = nearestPlane(d.planes || []); renderOne(); }
+    render(d);
+  } catch (e) { $("ticker").textContent = "Board server not reachable — retrying"; }
+}
+function clock() {
+  const d = new Date();
+  $("clock").textContent = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+  $("date").textContent = d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+  SB.applyDim($("dim"));
+}
+(async () => {
+  await SB.loadConfig();
+  if (sbRoute("modern", SB.CFG)) return;
+  document.documentElement.style.setProperty("--rows", Math.min(SB.CFG.max_rows || 9, 9));
+  sbWatch(SB.CFG);
+  if (SB.CFG.board_view === "one") {
+    document.body.classList.add("one");
+    setInterval(nextOne, (SB.CFG.led_seconds_per_plane || 8) * 1000);
+  }
+  if (SB.CFG.title) $("title").textContent = SB.CFG.title.toUpperCase();
+  if (SB.CFG.place_name) $("sub").textContent = "LIVE FLIGHTS NEAR " + SB.CFG.place_name.toUpperCase();
+  if (SB.CFG.following) $("sub").textContent = "LOCKED ON · DISTANCE MEASURED FROM HOME";
+  clock(); setInterval(clock, 5000);
+  poll(); setInterval(poll, Math.max(1, SB.CFG.poll_seconds || 2) * 1000);
+})();
+</script>
+</body>
+</html>

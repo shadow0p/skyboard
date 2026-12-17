@@ -1,0 +1,58 @@
+#!/bin/bash
+# skyboard-lock on      Make the SD card read-only, so pulling the plug can never damage it.
+# skyboard-lock off     Make it writable again (for system updates / changes over SSH).
+# skyboard-lock status
+#
+# While locked, everything SkyBoard needs to keep - its settings, phone-remote updates and the
+# saved home Wi-Fi - lives on the small boot partition, which stays writable. Everything else
+# (logs, browser cache) runs in memory and is thrown away at each restart.
+set -e
+BOOT=/boot/firmware; [ -d "$BOOT" ] || BOOT=/boot
+USER_NAME=${SUDO_USER:-$(whoami)}
+HOME_DIR=$(getent passwd "$USER_NAME" | cut -d: -f6)
+APP="$HOME_DIR/skyboard"
+KEEP="$BOOT/skyboard/app"
+
+locked() { grep -q "overlayroot\|boot=overlay" /proc/cmdline 2>/dev/null || mount | grep -q " / type overlay"; }
+
+case "$1" in
+  status)
+    if locked; then echo "Locked (read-only). Settings and updates are kept in $KEEP"; else echo "Unlocked (normal)"; fi
+    ;;
+  on)
+    if locked; then echo "Already locked."; exit 0; fi
+    command -v raspi-config >/dev/null || { echo "Needs raspi-config (Raspberry Pi OS)."; exit 1; }
+    # 1. move the app (code + settings) to the boot partition, leave a link where it was
+    if [ ! -L "$APP" ]; then
+      echo "Moving SkyBoard to $KEEP so settings and updates survive restarts…"
+      sudo mkdir -p "$BOOT/skyboard"
+      sudo rm -rf "$KEEP"
+      sudo cp -r "$APP" "$KEEP"
+      sudo rm -rf "$KEEP/__pycache__"
+      sudo mv "$APP" "$APP.unlocked-copy"
+      sudo ln -s "$KEEP" "$APP"
+      sudo chown -h "$USER_NAME:$USER_NAME" "$APP"
+    fi
+    # 2. the boot partition belongs to root; let the board user write its own folder there
+    UID_N=$(id -u "$USER_NAME"); GID_N=$(id -g "$USER_NAME")
+    if ! grep -E "\s$BOOT\s+vfat\s" /etc/fstab | grep -q "uid="; then
+      echo "Letting $USER_NAME write SkyBoard's settings on the boot partition…"
+      sudo cp /etc/fstab /etc/fstab.skyboard-backup
+      sudo sed -i -E "s#(\s$BOOT\s+vfat\s+)(\S+)#\1\2,uid=$UID_N,gid=$GID_N,umask=022#" /etc/fstab
+    fi
+    # 3. switch on the read-only overlay (raspi-config's own, supported way)
+    sudo raspi-config nonint do_overlayfs 0
+    echo
+    echo "Locked. Restarting in 5 seconds… (undo any time with: skyboard-lock off)"
+    sleep 5; sudo reboot
+    ;;
+  off)
+    if ! locked; then echo "Already unlocked."; exit 0; fi
+    sudo raspi-config nonint do_overlayfs 1
+    echo "Unlocked from the next restart. Restarting in 5 seconds…"
+    sleep 5; sudo reboot
+    ;;
+  *)
+    echo "Usage: skyboard-lock on | off | status"; exit 1
+    ;;
+esac

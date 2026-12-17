@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=SkyBoard
+Description=SkyBoard boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/skyboard
+ScriptFile=/usr/share/plymouth/themes/skyboard/skyboard.script

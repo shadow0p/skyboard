@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>SkyBoard</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="fonts/fonts.css">
+<script src="icons.js"></script>
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<style>
+  :root{--bg:#0b1422;--card:#132036;--card2:#1a2b47;--line:#24385a;--txt:#eef3fa;--mut:#8ea2c0;
+        --amber:#ffb627;--blue:#4cb3ff;--green:#3ddc84;--red:#ff5d6c}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+    padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+  h1{font-size:26px;display:flex;align-items:center;gap:10px}
+  h1 .p{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--amber);color:#1a1200;font-size:22px}
+  .sub{color:var(--mut);font-size:14px;margin:4px 0 18px}
+  section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px}
+  h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid.three{grid-template-columns:1fr 1fr 1fr}
+  .opt{background:var(--card2);border:2px solid transparent;border-radius:14px;padding:10px;text-align:center;
+    font-weight:700;font-size:14px;color:var(--txt);cursor:pointer;user-select:none}
+  .opt.on{border-color:var(--amber);background:#2a2a1a}
+  .sw{height:58px;border-radius:9px;margin-bottom:8px;position:relative;overflow:hidden}
+  .btn{display:block;width:100%;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:800;
+    background:var(--card2);color:var(--txt)}
+  .btn.big{background:#3a1d24;color:#ffd5da}
+  .btn.wake{background:#123a26;color:#bff5d4}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .row label{font-size:16px}
+  input[type=range]{width:100%;accent-color:var(--amber);height:32px}
+  .val{color:var(--amber);font-weight:700;font-variant-numeric:tabular-nums}
+  .tog{width:56px;height:32px;border-radius:16px;background:#33445f;position:relative;flex:none;transition:.2s}
+  .tog::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+  .tog.on{background:var(--green)} .tog.on::after{left:27px}
+  input[type=time]{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:16px}
+  #status{margin-top:10px;text-align:center;color:var(--mut);font-size:14px}
+  #toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 20px);transform:translate(-50%,120px);
+    background:var(--green);color:#03240f;font-weight:800;padding:12px 22px;border-radius:30px;transition:.3s}
+  #toast.show{transform:translate(-50%,0)}
+  .units{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+  .unit{flex:none;padding:10px 14px;border-radius:12px;background:var(--card2);border:2px solid transparent;font-weight:700;font-size:15px}
+  .unit.on{border-color:var(--amber);background:#2a2a1a}
+  .unit small{display:block;font-weight:500;color:var(--mut);font-size:11px}
+  .places{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .place{padding:10px 6px;border-radius:12px;background:var(--card2);text-align:center;font-size:14px;font-weight:700;border:2px solid transparent}
+  .place.on{border-color:var(--amber)}
+  .place small{display:block;font-size:10px;color:var(--mut);font-weight:500}
+  .here{font-size:20px;font-weight:800;margin-bottom:10px} .here span{color:var(--amber)}
+  input[type=text],input[type=password]{width:100%;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:16px}
+  .two{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:8px}
+  .go{padding:0 18px;border:0;border-radius:10px;background:var(--amber);color:#1a1200;font-weight:800;font-size:16px}
+  /* style swatches */
+  .s-classic{background:#07090c;border:1px solid #232a33}
+  .s-classic::before{content:"BA117 LHR→JFK";position:absolute;inset:0;display:grid;place-items:center;color:#ffb627;font:700 11px monospace}
+  .s-modern{background:linear-gradient(#0e3263 0 30%,#0b2547 30% 55%,#09203e 55%)}
+  .s-modern::before{content:"";position:absolute;left:8px;right:8px;bottom:6px;height:6px;background:#ffd200;border-radius:2px}
+  .s-flap{background:#111;display:flex;gap:2px;align-items:center;justify-content:center}
+  .s-flap span{width:13px;height:22px;background:#222;color:#f2efe6;font:700 13px/22px sans-serif;border-radius:2px;position:relative}
+  .s-flap span::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:#000}
+  .s-led{background:#120a04 radial-gradient(#ffae00 35%,transparent 40%) 0 0/6px 6px}
+  .s-spot{background:linear-gradient(#1d3358,#0c1526);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+  .s-mix{background:conic-gradient(#ffb627,#4cb3ff,#3ddc84,#ff5d6c,#ffb627)}
+  .s-glow{background:radial-gradient(circle at 40% 45%,#5ec8ff 0 3px,#5ec8ff55 4px 10px,transparent 11px),radial-gradient(circle at 70% 65%,#ffb627 0 3px,#ffb62755 4px 10px,transparent 11px),#000}
+  .s-radar{background:conic-gradient(from 0deg,transparent 0 80%,#46ff7855 99%,transparent),radial-gradient(circle,transparent 0 30%,#46ff7840 31% 32%,transparent 33% 60%,#46ff7840 61% 62%,transparent 63%),#000}
+  .s-real{background:radial-gradient(circle at 70% 30%,#fff6d8 0 3px,#ffe9a8 4px,transparent 10px),radial-gradient(ellipse at 30% 70%,#ffffffcc 0 8px,transparent 14px),linear-gradient(#2a6fc4,#9cc6ec)}
+  .s-stars{background:radial-gradient(1px 1px at 20% 30%,#fff,transparent),radial-gradient(1px 1px at 60% 20%,#fff,transparent),radial-gradient(2px 2px at 80% 60%,#fff,transparent),radial-gradient(1px 1px at 35% 75%,#fff,transparent),radial-gradient(circle at 50% 50%,#ffecaa 0 3px,transparent 4px),#030612}
+
+  /* tabs */
+  .top{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:8px;margin:-4px -16px 10px;padding-left:16px;padding-right:16px}
+  .top .sub{margin:2px 0 10px}
+  .tab{display:none} .tab.on{display:block}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(6,1fr);
+    background:#0e1a2c;border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px)}
+  nav.tabs button{background:none;border:0;color:var(--mut);font-size:12px;font-weight:700;display:flex;flex-direction:column;
+    align-items:center;gap:3px;padding:6px 0;border-radius:12px}
+  nav.tabs button b{font-size:21px;line-height:1}
+  nav.tabs button.on{color:var(--amber);background:#1a2b47}
+  .hint{display:block;color:var(--mut);font-size:12px;font-weight:400;margin-top:2px}
+  details.more{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+  details.more summary{cursor:pointer;color:var(--mut);font-weight:700;padding:8px 0;list-style:none}
+  details.more summary::before{content:"▸ ";} details.more[open] summary::before{content:"▾ ";}
+  .places.short{max-height:none} .places .place.extra{display:none} .places.all .place.extra{display:block}
+  .moreplaces{grid-column:1/-1;padding:10px;border-radius:12px;background:none;border:1px dashed var(--line);color:var(--mut);font-weight:700;text-align:center}
+  .kidbar{display:none;margin:10px 14px 0;padding:10px 12px;border-radius:12px;background:#2a1f3d;color:#d9c8ff;font-weight:700;font-size:14px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:240px;margin:10px auto 0}
+  .pad button{padding:14px 0;font-size:20px}
+  .corners{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+  .stat div{background:#0f1a2c;border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+  .stat b{display:block;font-size:26px;color:var(--amber)}
+  .stat small{color:var(--mut);font-size:12px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chips span{background:#0f1a2c;border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+  .chips span i{color:var(--mut);font-style:normal;font-size:11px;margin-left:4px}
+  .danger{background:#3a1418;border-color:#6b2730;color:#ffb3bb}
+  .scr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+  .scr .grid{flex:1;max-width:240px;grid-template-columns:repeat(3,1fr)} .scr .opt{padding:8px 4px;font-size:13px}
+  /* ---- v1.15 clean black theme (overrides the above) ---- */
+  :root{--bg:#000;--card:#0e0e10;--card2:#1a1a1d;--line:#232327;--txt:#f4f4f6;--mut:#8b8b93;--amber:#fff;--green:#34c759;--red:#ff453a}
+  body{padding:calc(env(safe-area-inset-top) + 10px) 14px calc(env(safe-area-inset-bottom) + 40px);
+    font-family:-apple-system,"SF Pro Text",system-ui,"Segoe UI",Roboto,sans-serif;letter-spacing:-.01em}
+  section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+  h2{font-size:17px;letter-spacing:0;text-transform:none;color:var(--txt);font-weight:700;margin-bottom:4px}
+  h2 + .hint, .lead{display:block;color:var(--mut);font-size:13px;margin:0 0 12px;line-height:1.35}
+  .row{border-top:1px solid var(--line);padding:12px 0} .row label{font-size:15px;font-weight:500}
+  .val{color:var(--txt)}
+  .opt{background:var(--card2);border:1.5px solid transparent;border-radius:12px;font-weight:600}
+  .opt.on{border-color:#fff;background:#1f1f22}
+  .btn{background:var(--card2);border-radius:12px;font-size:16px;font-weight:600;padding:14px}
+  .btn.big{background:#2a0f0d;color:#ff8a80}
+  .btn.wake,.go{background:#fff;color:#000}
+  .go{border-radius:12px;font-weight:700;min-width:48px}
+  .danger{background:#2a0f0d;border:0;color:#ff8a80}
+  .tog{width:51px;height:31px;border-radius:16px;background:#2c2c30}
+  .tog::after{top:2px;left:2px;width:27px;height:27px;background:#8b8b93}
+  .tog.on{background:#fff} .tog.on::after{left:22px;background:#111}
+  input[type=range]{accent-color:#fff}
+  input[type=text],input[type=password],input[type=time]{background:#141416;border:1px solid var(--line);border-radius:12px}
+  .unit,.place{background:var(--card2);border:1.5px solid transparent;border-radius:12px}
+  .unit.on,.place.on{border-color:#fff;background:#1f1f22}
+  .stat div{background:#141416} .stat b{color:#fff} .chips span{background:#141416}
+  #toast{background:#fff;color:#000}
+  /* app bar + section picker (replaces the bottom tabs) */
+  .top{padding-top:4px}
+  .bar{display:flex;align-items:center;gap:10px}
+  .bar .back{width:40px;height:40px;border-radius:50%;background:var(--card2);display:grid;place-items:center;font-size:18px;flex:none}
+  .bar .title{flex:1;min-width:0}
+  .bar .title small{display:block;color:var(--mut);font-size:12px;font-weight:500}
+  .bar .title b{display:block;font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar .edit{width:40px;height:40px;border-radius:50%;background:var(--card2);border:0;color:#fff;font-size:16px;flex:none}
+  .live{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+  .live.off{background:var(--red)}
+  #secbtn{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:14px 16px;border-radius:14px;
+    background:var(--card);border:1px solid var(--line);color:#fff;font-size:16px;font-weight:600;text-align:left}
+  #secbtn .ic,.sheet .ic{width:22px;text-align:center;color:#cfcfd4;flex:none}
+  #secbtn .ch{margin-left:auto;color:var(--mut);transition:.2s} #secbtn.open .ch{transform:rotate(180deg)}
+  .sheet{display:none;position:absolute;left:14px;right:14px;z-index:20;margin-top:6px;background:#121214;border:1px solid var(--line);
+    border-radius:14px;padding:6px;box-shadow:0 20px 60px #000c}
+  .sheet.open{display:block}
+  .sheet button{display:flex;align-items:center;gap:12px;width:100%;padding:13px 12px;border:0;border-radius:10px;background:none;
+    color:#fff;font-size:16px;font-weight:500;text-align:left}
+  .sheet button.on{background:#1f1f22;font-weight:700}
+  .sheet button small{margin-left:auto;color:var(--mut);font-size:12px}
+  nav.tabs{display:none}
+  /* list items: tracked flights, areas, airlines */
+  .item{display:flex;align-items:center;gap:10px;background:#141416;border:1px solid var(--line);border-left:3px solid #fff;
+    border-radius:12px;padding:12px;margin-bottom:8px}
+  .item .meta{flex:1;min-width:0}
+  .item .meta small{display:block;color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .item .meta b{display:block;font-size:18px;font-weight:700;margin:2px 0}
+  .item .meta span{display:block;color:var(--mut);font-size:12px}
+  .ibtn{width:34px;height:34px;border-radius:50%;border:0;background:#232327;color:#fff;font-size:15px;flex:none}
+  .ibtn.del{background:#3a1311;color:#ff6b61}
+  .ibtn.on{background:#fff;color:#000}
+  .vbtn{height:34px;padding:0 14px;border-radius:17px;border:0;background:#0a84ff;color:#fff;font-weight:700;font-size:14px;flex:none;margin-right:6px}
+  .vbtn.on{background:#fff;color:#000}
+  .awaybar{display:none;align-items:center;gap:10px;margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#0a84ff22;border:1px solid #0a84ff88}
+  .awaybar b{flex:1;font-size:15px} .awaybar button{height:36px;padding:0 16px;border-radius:18px;border:0;background:#fff;color:#000;font-weight:700}
+  .addrow{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:4px}
+  .chiplist{display:flex;flex-wrap:wrap;gap:8px}
+  .chiplist span{display:inline-flex;align-items:center;gap:8px;background:#1f1f22;border-radius:999px;padding:7px 8px 7px 12px;font-weight:600;font-size:14px}
+  .chiplist span button{width:22px;height:22px;border-radius:50%;border:0;background:#333;color:#fff;font-size:12px}
+  .results{display:grid;gap:6px;margin-top:8px} .results div{padding:10px 12px;border-radius:10px;background:#1a1a1d;font-size:14px}
+  .results div.on{outline:1.5px solid #fff}
+  .trow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+  .trow:first-of-type{border-top:0}
+  .trow svg{width:22px;height:22px;flex:none;fill:#e9e9ee}
+  .trow label{flex:1;font-size:15px} .trow label small{display:block;color:var(--mut);font-size:12px}
+  .dual{position:relative;height:34px;margin-top:6px}
+  .dual input{position:absolute;inset:0;pointer-events:none;background:none;-webkit-appearance:none;appearance:none;height:34px}
+  .dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 6px #0008}
+  .dual input::-moz-range-thumb{pointer-events:auto;width:26px;height:26px;border-radius:50%;background:#fff;border:0}
+  .dual .track{position:absolute;left:13px;right:13px;top:15px;height:4px;border-radius:2px;background:#2c2c30}
+  .dual .fill{position:absolute;top:15px;height:4px;border-radius:2px;background:#fff}
+  .ends{display:flex;justify-content:space-between;color:var(--mut);font-size:13px;margin-top:6px}
+  details.hist summary{list-style:none;display:flex;align-items:center;gap:10px;font-weight:600;cursor:pointer}
+  details.hist summary::after{content:"›";margin-left:auto;color:var(--mut);font-size:20px;transition:.2s}
+  details.hist[open] summary::after{transform:rotate(90deg)}
+  .res .lg{flex:none;width:44px;height:30px;border-radius:8px;display:grid;place-items:center;overflow:hidden;background:#fff}
+  .res .lg img{max-width:40px;max-height:26px}
+  .res .lgb{background:var(--c,#345);color:#fff;font-weight:800;font-size:12px}
+  /* map */
+  .mapcard{padding:0;overflow:hidden}
+  #map{height:330px;background:#0b0b0d;position:relative}
+  #map .msg{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;text-align:center;padding:20px}
+  .mapbody{padding:14px 16px 16px}
+  .maplibregl-ctrl-attrib{font-size:10px!important;background:#000a!important;color:#aaa!important}
+  .maplibregl-ctrl-attrib a{color:#ccc!important}
+  .maplibregl-ctrl-group{background:#1a1a1d!important} .maplibregl-ctrl-group button span{filter:invert(1)}
+  .res{display:flex;align-items:center;gap:10px;padding:11px 12px;border-radius:12px;background:#141416;border:1px solid var(--line);margin-top:6px}
+  .res .k{width:30px;height:30px;border-radius:50%;background:#232327;display:grid;place-items:center;font-size:14px;flex:none}
+  .res .t{flex:1;min-width:0} .res .t b{display:block;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res .t small{display:block;color:var(--mut);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .res.on{border-color:#fff}
+  .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:#000;background:#fff;border-radius:6px;padding:1px 5px;margin-right:4px}
+  #psel{display:none;margin-top:12px;padding:14px;border-radius:14px;background:#141416;border:1px solid #fff}
+  #psel b{font-size:17px} #psel small{display:block;color:var(--mut);font-size:12px;margin:2px 0 8px}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+  /* ---- 1.22 phone profiles: Kids / Teens / Grown-ups ---- */
+  #prof{margin-left:auto;border:0;border-radius:20px;padding:7px 12px;background:#1a1a1d;color:#fff;font:600 13px inherit;font-family:inherit;white-space:nowrap}
+  #profsheet{display:none;position:fixed;inset:0;background:#000b;z-index:30;align-items:flex-end;justify-content:center}
+  #profsheet.on{display:flex}
+  #profsheet .box{background:#141416;border-radius:22px 22px 0 0;width:100%;max-width:520px;padding:18px 16px calc(env(safe-area-inset-bottom) + 18px)}
+  #profsheet h3{font-size:18px;margin-bottom:4px} #profsheet p{color:var(--mut);font-size:13px;margin-bottom:12px}
+  .pf{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1.5px solid var(--line);border-radius:16px;background:#0e0e10;color:#fff;padding:12px 14px;margin-top:8px;font-family:inherit}
+  .pf .e{font-size:30px} .pf b{display:block;font-size:16px} .pf small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+  .pf.on{border-color:#fff}
+  #kids{display:none}
+  body[data-profile=kids] #kids{display:block}
+  body[data-profile=kids] .tab, body[data-profile=kids] #secbtn, body[data-profile=kids] #sheet, body[data-profile=kids] #units, body[data-profile=kids] #kidbar, body[data-profile=kids] .edit{display:none!important}
+  body[data-profile=teens] .grown{display:none!important}
+  #kids section{background:linear-gradient(160deg,#16244f,#101a3a);border:0;border-radius:24px}
+  #kids h2{font-size:19px} .khello{font-size:26px;font-weight:800;margin:4px 2px 12px}
+  .kbig{display:flex;align-items:center;gap:14px;width:100%;border:0;border-radius:22px;padding:18px;margin-bottom:10px;font:800 20px inherit;font-family:inherit;color:#1a1200;background:#ffd23f;text-align:left;text-decoration:none}
+  .kbig .e{font-size:40px} .kbig small{display:block;font-size:13px;font-weight:700;opacity:.75;margin-top:2px}
+  .kbig.sky{background:#5ec8ff;color:#05243a} .kbig.night{background:#2a1f5e;color:#e3dcff}
+  .kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  #kTheme{grid-template-columns:repeat(2,1fr)}
+  .kgrid .opt{padding:14px 4px;text-align:center;font-size:14px;font-weight:800;border-radius:16px;background:#0b1430;border:2px solid transparent}
+  .kgrid .opt .e{display:block;font-size:28px;margin-bottom:4px}
+  .kgrid .opt.on{border-color:#ffd23f;background:#22305e}
+  #kids .row label{font-weight:700}
+  /* ---- 1.25 welcome wizard (first setup) ---- */
+  #wz{display:none;position:fixed;inset:0;z-index:60;background:#060a12;overflow:auto;color:#f4f1ea;
+    font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+  #wz.on{display:block}
+  #wz .hero{position:relative;height:min(40vh,330px);background:#0b1426 var(--img,none) center/cover no-repeat;transition:background-image .3s}
+  #wz .hero::before{content:"";position:absolute;inset:0;background:
+    radial-gradient(1.5px 1.5px at 14% 22%,#fffc,transparent),radial-gradient(1px 1px at 33% 12%,#fff9,transparent),
+    radial-gradient(1.5px 1.5px at 61% 30%,#fffb,transparent),radial-gradient(1px 1px at 79% 16%,#fff9,transparent),
+    radial-gradient(1px 1px at 90% 38%,#fff8,transparent),radial-gradient(1.2px 1.2px at 47% 44%,#fff7,transparent),
+    radial-gradient(120% 70% at 70% 118%,rgba(255,160,60,.75),rgba(240,110,70,.25) 45%,transparent 70%),
+    linear-gradient(180deg,#0a1630 0%,#1b2f5c 55%,#43406a 100%)}
+  #wz .hero.img::before{display:none}
+  #wz .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,18,.55) 0%,transparent 30%,transparent 55%,#060a12 100%)}
+  #wz .top{position:absolute;z-index:2;left:0;right:0;top:0;margin:0;background:none;padding:calc(env(safe-area-inset-top) + 14px) 18px 0;display:flex;align-items:center;gap:12px}
+  #wz .bar{flex:1;display:flex;gap:5px} #wz .bar i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22)} #wz .bar i.on{background:#ffc35a}
+  #wz .ic{width:38px;height:38px;border-radius:50%;border:0;background:rgba(10,14,24,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    color:#fff;display:grid;place-items:center;flex:none} #wz .ic svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2}
+  #wz .lnk{border:0;background:rgba(10,14,24,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#e9e6df;font:500 13px Inter,sans-serif;padding:9px 14px;border-radius:99px}
+  #wz .in{max-width:520px;margin:-34px auto 0;position:relative;z-index:1;padding:0 22px calc(env(safe-area-inset-bottom) + 110px)}
+  #wz .step{font:600 11px Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#ffc35a;margin-bottom:10px}
+  #wz h2{font:500 31px/1.1 Outfit,Inter,sans-serif;letter-spacing:-.015em;text-transform:none;color:#f4f1ea;margin:0 0 10px}
+  #wz p.l{color:#9aa3b5;font-size:15.5px;line-height:1.5;margin:0 0 24px}
+  #wz input[type=text],#wz input[type=time]{width:100%;font:500 18px Inter,sans-serif;padding:17px 18px;border-radius:16px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.05);color:#f4f1ea;outline:none;transition:.2s;-webkit-appearance:none;appearance:none}
+  #wz input:focus{border-color:#ffc35a;box-shadow:0 0 0 4px rgba(255,195,90,.15)}
+  #wz input::placeholder{color:#5f687a}
+  #wz .find{position:relative} #wz .find button{position:absolute;right:7px;top:7px;bottom:7px;border:0;border-radius:11px;padding:0 16px;background:#ffc35a;color:#1b1406;font:600 15px Inter,sans-serif}
+  #wz .list{display:grid;gap:10px}
+  #wz .ch{display:flex;align-items:center;gap:14px;padding:15px 16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);cursor:pointer;transition:.15s}
+  #wz .ch:active{transform:scale(.985)}
+  #wz .ch .tx{flex:1;min-width:0} #wz .ch b{display:block;font:600 16px Inter,sans-serif;color:#f4f1ea} #wz .ch small{display:block;color:#8a93a5;font-size:13.5px;margin-top:2px}
+  #wz .ch .rd{flex:none;width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);display:grid;place-items:center}
+  #wz .ch.on{border-color:rgba(255,195,90,.7);background:rgba(255,195,90,.08)}
+  #wz .ch.on .rd{border-color:#ffc35a;background:#ffc35a} #wz .ch.on .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:#1b1406}
+  #wz .sw{flex:none;width:96px;height:54px;border-radius:9px;margin:0;overflow:hidden;position:relative;border:1px solid rgba(255,255,255,.08)}
+  #wz .res{margin-top:8px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  #wz .ok{margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.35);color:#bff5d4;font-weight:600;font-size:15px;display:none}
+  #wz .ok small{display:block;font-weight:500;color:#8fd9ae;margin-top:3px;font-size:13px}
+  #wz .msg{color:#8a93a5;font-size:14px;margin-top:12px}
+  #wz .times{border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);padding:4px 16px}
+  #wz .times .row{border-color:rgba(255,255,255,.08);padding:12px 0} #wz .times label{font-weight:600}
+  #wz .times input[type=time]{width:auto;padding:10px 12px;font-size:17px;border-radius:12px}
+  #wz .tips{display:grid;gap:12px}
+  #wz .tip{display:flex;gap:14px;align-items:flex-start;padding:15px 16px;border-radius:18px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+  #wz .tip svg{flex:none;width:22px;height:22px;stroke:#ffc35a;fill:none;stroke-width:1.8;margin-top:1px}
+  #wz .tip b{display:block;font-weight:600} #wz .tip span{display:block;color:#8a93a5;font-size:14px;margin-top:2px;line-height:1.45}
+  body.wzon #toast{z-index:70;bottom:calc(env(safe-area-inset-bottom) + 96px);transform:translate(-50%,260px)} body.wzon #toast.show{transform:translate(-50%,0)}
+  #wz .foot{position:fixed;z-index:3;left:0;right:0;bottom:0;padding:18px 22px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(transparent,#060a12 35%)}
+  #wz .foot button{display:block;width:100%;max-width:476px;margin:0 auto;border:0;border-radius:99px;padding:17px;background:#ffc35a;color:#1b1406;
+    font:600 17px Inter,sans-serif;box-shadow:0 10px 30px rgba(255,170,60,.25)}
+[data-pro]{display:none!important}
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header class="top">
+  <div class="bar">
+    <div class="back" data-ic="plane"></div>
+    <div class="title"><small id="sub"><span class="live" id="live"></span>Connecting…</small><b id="hname">SkyBoard</b></div>
+    <button class="edit grown" onclick="renamePrompt()" aria-label="Rename"><span data-ic="pencil"></span></button>
+    <button id="prof" onclick="profSheet(true)">Grown-ups</button>
+  </div>
+  <div class="units" id="units" style="margin-top:10px"><div class="unit on">This one</div></div>
+  <button id="secbtn" onclick="toggleSheet()"><span class="ic" id="secic"></span><span id="secname">Display</span><span class="ch" data-ic="chevron-down"></span></button>
+  <div class="sheet" id="sheet"><div id="tabs">
+    <button data-t="board"><span class="ic" data-ic="monitor"></span>Display</button>
+    <button data-t="sky" data-pro><span class="ic" data-ic="radar"></span>Ceiling map</button>
+    <button data-t="where"><span class="ic" data-ic="map-pin"></span>Area tracking</button>
+    <button data-t="filters"><span class="ic" data-ic="sliders-horizontal"></span>Filters</button>
+    <button data-t="track"><span class="ic" data-ic="plane-takeoff"></span>Flight tracking<small id="trkcount"></small></button>
+    <button data-t="sleep"><span class="ic" data-ic="moon"></span>Sleep &amp; kid mode</button>
+    <button data-t="log"><span class="ic" data-ic="book-open"></span>Logbook &amp; alerts</button>
+    <button data-t="more" class="grown"><span class="ic" data-ic="settings"></span>Settings</button>
+  </div></div>
+</header>
+<div class="homebar" id="homebar"><span>Where's home? SkyBoard needs it to show the planes over you.</span><button onclick="WZ.i = 1; wzOpen(1)">Set home</button></div>
+<div class="phero" id="phero"><div class="pt"><small id="phsub"></small><b id="phname"></b></div></div>
+<div class="kidbar" id="kidbar"><span data-ic="lock"></span> Kid mode – settings are locked. Lights off still works.</div>
+
+<!-- ============ KIDS (phone profile) ============ -->
+<div id="kids">
+  <div class="khero"><div class="khello">Hi, spotter!</div><small>What shall we look at today?</small></div>
+  <a class="kbig" id="kBook" data-pro href="/book"><span class="e" data-ic="book-open"></span><span>My Spotter's Book<small>stickers, planes, collections &amp; badges</small></span></a>
+  <button class="kbig sky" id="kShow" data-pro><span class="e" data-ic="tv"></span><span id="kShowT">Show my book on the TV<small>everyone can see it</small></span></button>
+  <section>
+    <h2>The board</h2>
+    <div class="kgrid" id="kBoard">
+      <div class="opt" data-v="classic"><span class="e tile s-classic"></span>Classic</div>
+      <div class="opt" data-v="modern"><span class="e tile s-modern"></span>Airport</div>
+      <div class="opt" data-v="splitflap"><span class="e tile s-flap"></span>Flip board</div>
+      <div class="opt" data-v="led"><span class="e tile s-led"></span>LED</div>
+      <div class="opt" data-pro data-v="spotter"><span class="e tile s-spot"></span>Spotter</div>
+      <div class="opt" data-v="rotate"><span class="e tile s-mix"></span>Random</div>
+    </div>
+    <h2 style="margin-top:14px" data-pro>Plane pictures</h2>
+    <div class="kgrid" data-pro id="kPics" style="grid-template-columns:1fr 1fr">
+      <div class="opt" data-v="drawn"><span class="e" data-ic="pen-line"></span>Drawn</div>
+      <div class="opt" data-v="photos"><span class="e" data-ic="camera"></span>Real photos</div>
+    </div>
+  </section>
+  <section>
+    <h2>The ceiling</h2>
+    <div class="kgrid" id="kTheme">
+      <div class="opt" data-v="glow"><span class="e tile s-glow"></span>Glow</div>
+      <div class="opt" data-v="radar"><span class="e tile s-radar"></span>Radar</div>
+      <div class="opt" data-v="stars"><span class="e tile s-stars"></span>Stars</div>
+      <div class="opt" data-v="real"><span class="e tile s-real"></span>Real sky</div>
+    </div>
+    <div class="row" style="margin-top:8px"><label>Show plane names</label><div class="tog" data-k="ceiling_labels"></div></div>
+    <div class="row"><label>Trails behind the planes</label><div class="tog" data-k="ceiling_trails"></div></div>
+  </section>
+  <button class="kbig night" onclick="send({sleep_now:true},'Night night')"><span class="e" data-ic="moon-star"></span><span>Lights off<small>sleep time</small></span></button>
+  <button class="kbig" onclick="send({sleep_minutes:0,sleep_now:false},'Good morning')"><span class="e" data-ic="sunrise"></span><span>Wake up</span></button>
+</div>
+
+<!-- ============ BOARD ============ -->
+<div class="tab" data-tab="board">
+<section>
+  <h2>Style</h2>
+  <div class="grid" id="board">
+    <div class="opt" data-v="classic"><div class="sw s-classic"></div>Classic</div>
+    <div class="opt" data-v="modern"><div class="sw s-modern"></div>Airport</div>
+    <div class="opt" data-v="splitflap"><div class="sw s-flap"><span>B</span><span>A</span><span>1</span><span>1</span></div>Flip board</div>
+    <div class="opt" data-v="led"><div class="sw s-led"></div>LED</div>
+    <div class="opt" data-pro data-v="spotter"><div class="sw s-spot">✈</div>Spotter</div>
+    <div class="opt" data-v="rotate"><div class="sw s-mix"></div>Random</div>
+  </div>
+  <div class="row" data-pro style="display:block;margin-top:8px"><label>Plane pictures <small class="hint">Spotter board and the Spotter's Book</small></label>
+    <div class="grid" id="pics" style="margin-top:8px">
+      <div class="opt" data-v="drawn"><span data-ic="pen-line"></span> Drawn</div>
+      <div class="opt" data-v="photos"><span data-ic="camera"></span> Real photos</div>
+    </div>
+    <small class="hint" id="picshint"></small></div>
+  <div class="row" id="flapRow" style="margin-top:8px"><label>Flip board clatter sound</label><div class="tog" data-k="flap_sound"></div></div>
+  <div class="row"><label>Airline logos <small class="hint" id="logohint">add logo images under More</small></label><div class="tog" data-k="show_logos"></div></div>
+</section>
+<section>
+  <h2>Show</h2>
+  <div class="grid" id="view">
+    <div class="opt" data-v="list">Full list</div>
+    <div class="opt" data-v="one">Nearest plane only</div>
+  </div>
+  <div class="row" style="display:block;margin-top:8px" id="rowsbox"><label>Planes listed: <span class="val" id="rowsv"></span>
+    <small class="hint">fewer = bigger text across the room</small></label>
+    <input type="range" id="rows" min="3" max="10" step="1"></div>
+  <div class="row" style="display:block;margin-top:8px" id="secsbox"><label>Seconds on each plane: <span class="val" id="secsv"></span></label>
+    <input type="range" id="secs" min="3" max="60" step="1"></div>
+</section>
+<section>
+  <h2>Brightness</h2>
+  <div class="row" style="display:block"><label>Board <span class="val" id="bv"></span></label><input type="range" id="bb" min="10" max="100" step="5"></div>
+  <div class="row" style="display:block"><label>Fit to screen: <span class="val" id="fitv"></span>
+    <small class="hint">shrink it if the TV cuts off the edges</small></label>
+    <input type="range" id="fit" min="80" max="100" step="1"></div>
+</section>
+<section>
+  <h2>When the sky is empty</h2>
+  <div class="row"><label>Show a big clock <small class="hint">after a minute with no planes</small></label><div class="tog" data-k="idle_clock"></div></div>
+  <div class="row" id="wxRow"><label>Add the weather <small class="hint">from MET Norway</small></label><div class="tog" data-k="weather"></div></div>
+</section>
+</div>
+
+<!-- ============ CEILING ============ -->
+<div class="tab" data-tab="sky" data-pro>
+<section>
+  <h2>Ceiling look</h2>
+  <div class="grid three" id="theme">
+    <div class="opt" data-v="glow"><div class="sw s-glow"></div>Glow</div>
+    <div class="opt" data-v="radar"><div class="sw s-radar"></div>Radar</div>
+    <div class="opt" data-v="stars"><div class="sw s-stars"></div>Stars</div>
+    <div class="opt" data-v="real"><div class="sw s-real"></div>Real sky</div>
+  </div>
+  <div style="margin-top:8px">
+    <div class="row" id="airRow"><label>Airline colours</label><div class="tog" data-k="ceiling_airline_colours"></div></div>
+    <div class="row" style="display:block" id="radRow"><label>Radar turns every <span class="val" id="radv"></span></label>
+      <input type="range" id="rad" min="3" max="20" step="1"></div>
+    <div class="row realRow" style="display:block"><label>How much sky <span class="val" id="fovv"></span></label>
+      <input type="range" id="fov" min="90" max="170" step="5"></div>
+    <div class="row realRow" style="display:block"><label>Plane size <span class="val" id="pscv"></span></label>
+      <input type="range" id="psc" min="1" max="15" step="1"></div>
+    <div class="row"><label>Plane names</label><div class="tog" data-k="ceiling_labels"></div></div>
+    <div class="row" style="display:block" id="lblRow"><label>Also show <small class="hint">under each name - tap to add or remove</small></label>
+      <div class="grid four" id="lblf" style="margin-top:8px">
+        <div class="opt" data-f="alt">Height</div><div class="opt" data-f="speed">Speed</div>
+        <div class="opt" data-f="route">Route</div><div class="opt" data-f="type">Type code</div></div></div>
+    <div class="row" id="trailRow"><label id="trailLabel">Trails</label><div class="tog" data-k="ceiling_trails"></div></div>
+  </div>
+</section>
+<section>
+  <h2>Map</h2>
+  <div class="row" style="display:block"><label>How far to show: <span class="val" id="rv"></span></label>
+    <input type="range" id="range" min="10" max="150" step="5"></div>
+  <div class="row" style="display:block"><label>Ceiling brightness <span class="val" id="cv"></span></label><input type="range" id="cb" min="10" max="100" step="5"></div>
+  <details class="more"><summary>Projector setup</summary>
+    <div class="row" style="display:block"><label>Ceiling map address
+      <small class="hint">open this on a projector or TV with its own browser, or on any screen to check the map</small></label>
+      <div id="ceilurl" class="sub" style="margin:6px 0 0;word-break:break-all;color:#fff">…</div>
+      <div class="grid" style="margin-top:8px"><button class="btn" id="ceilcopy">Copy</button><button class="btn" id="ceilopen">Open</button></div>
+    </div>
+    <div class="row"><label>Looking up from bed <small class="hint">flips the map for a ceiling</small></label><div class="tog" id="lookup"></div></div>
+    <div class="row" style="display:block"><label>Turn the map: <span class="val" id="tv"></span>
+      <small class="hint">line north up with the room</small></label>
+      <input type="range" id="turn" min="-180" max="180" step="5"></div>
+    <div class="row"><label>Alignment grid <small class="hint">shows the edges while you set it up</small></label><div class="tog" data-k="ceiling_grid"></div></div>
+    <label style="display:block;margin-top:10px;font-weight:700">Square up the picture (keystone)
+      <small class="hint">pick a corner, then nudge it until the grid looks square on the ceiling</small></label>
+    <div class="corners" id="corners">
+      <div class="opt" data-c="0">↖ Top left</div><div class="opt" data-c="1">↗ Top right</div>
+      <div class="opt" data-c="3">↙ Bottom left</div><div class="opt" data-c="2">↘ Bottom right</div>
+    </div>
+    <div class="pad">
+      <span></span><button class="btn" data-d="0,-1">↑</button><span></span>
+      <button class="btn" data-d="-1,0">←</button><button class="btn" id="kreset" style="font-size:13px">Reset</button><button class="btn" data-d="1,0">→</button>
+      <span></span><button class="btn" data-d="0,1">↓</button><span></span>
+    </div>
+    <div class="sub" id="kval" style="text-align:center;margin:8px 0 0"></div>
+  </details>
+</section>
+</div>
+
+<!-- ============ WHERE ============ -->
+<div class="tab" data-tab="where">
+<section class="mapcard">
+  <div id="map"><div class="msg">Loading map…</div></div>
+  <div class="mapbody">
+    <div class="addrow"><input type="text" id="pq" placeholder="Airport, airbase, postcode or address"><button class="go" style="min-width:64px" onclick="findPlace()">Find</button></div>
+    <div id="pres"></div>
+    <div id="psel">
+      <b id="pname"></b><small id="psub"></small>
+      <label style="font-size:14px">Area radius: <span class="val" id="prv"></span></label>
+      <input type="range" id="pr" min="1" max="40" step="1" value="10">
+      <div class="seg"><button class="btn wake" id="padd">Track this area</button><button class="btn" id="pvisit">Visit here</button></div>
+      <button class="btn" id="phome" style="width:100%;margin-top:8px"><span data-ic="house"></span> Make this home</button>
+    </div>
+    <span class="lead" style="margin:10px 0 0">Search anywhere in the world, or tap the map to drop a pin. <b style="color:#fff">Track</b> adds it to the board
+      alongside home; <b style="color:#fff">Visit</b> moves the board and ceiling there for now; <b style="color:#fff">Make this home</b> changes where home is.</span>
+  </div>
+</section>
+<section>
+  <h2>Home area</h2>
+  <span class="lead">Showing: <b id="here" style="color:#fff">Home</b></span>
+  <div class="homewarn" id="homewarn">Home isn't set yet, so the board has nothing to show. Use your location, or search above for your postcode and tap <b>Make this home</b>.</div>
+  <div class="row" style="display:block;border-top:0;padding-top:0"><label>Board looks out: <span class="val" id="hrv"></span>
+    <small class="hint">planes inside this circle go on the board</small></label>
+    <input type="range" id="hr" min="5" max="60" step="1"></div>
+  <div class="seg"><button class="btn wake" id="homebtn" onclick="goHome()">Back home</button><button class="btn" onclick="useMyLocation()"><span data-ic="crosshair"></span> Use my location</button></div>
+</section>
+<section>
+  <h2>Tracking areas <span class="val" id="arean"></span></h2>
+  <span class="lead">Up to 3 extra places whose planes also go on the board.</span>
+  <div id="arealist"></div>
+</section>
+<section>
+  <h2 id="placesTitle">Visit somewhere</h2>
+  <div class="places" id="places"></div>
+</section>
+</div>
+
+<!-- ============ FILTERS ============ -->
+<div class="tab" data-tab="filters">
+<section>
+  <h2>Aircraft types</h2>
+  <span class="lead">At least one type must be on.</span>
+  <div id="types"></div>
+</section>
+<section>
+  <div class="row" style="border-top:0;padding:0"><label>Show flights with unknown routes
+    <small class="hint">turning this off hides most light aircraft and helicopters - they don't file flight plans</small></label>
+    <div class="tog" data-k="show_unknown_routes"></div></div>
+</section>
+<section>
+  <div class="row" style="border-top:0;padding:0"><label>Military only <small class="hint">only military aircraft, and the ceiling looks further out</small></label>
+    <div class="tog" data-k="military_only"></div></div>
+</section>
+<section>
+  <h2>Airlines</h2>
+  <span class="lead">Only show flights by the airlines you choose (max 10). Leave empty for every airline.</span>
+  <div class="chiplist" id="airlist"></div>
+  <div class="addrow" style="margin-top:10px"><input type="text" id="alq" placeholder="Airline code: BA, EZY, RYR…" autocapitalize="characters" maxlength="3"><button class="go" onclick="addAirline()">+</button></div>
+</section>
+<section>
+  <h2>Altitude</h2>
+  <span class="lead" id="altv"></span>
+  <div class="dual"><div class="track"></div><div class="fill" id="altfill"></div>
+    <input type="range" id="altlo" min="0" max="45000" step="500"><input type="range" id="althi" min="0" max="45000" step="500"></div>
+  <div class="ends"><span>Ground</span><span>No limit</span></div>
+</section>
+</div>
+
+<!-- ============ FLIGHT TRACKING ============ -->
+<div class="tab" data-tab="track">
+<section>
+  <div class="awaybar" data-away><b></b><button onclick="goHome()">Back home</button></div>
+  <h2>Flight tracking</h2>
+  <span class="lead">Track up to five flights by flight number, callsign or registration. Tracked flights stay on the board
+    wherever they are in the world, whatever your area and filters.</span>
+  <div id="trklist"></div>
+  <div class="addrow"><input type="text" id="tq" placeholder="Flight no., callsign, reg, hex, squawk or type" autocapitalize="characters" maxlength="12"><button class="go" style="min-width:64px" onclick="searchPlanes()">Find</button></div>
+  <div class="sub" id="tmsg" style="margin:8px 0 0">e.g. BA117 · BAW117 · G-EZTH · 4CA7B3 · 7700 · A388</div>
+  <div id="sres"></div>
+</section>
+<section data-pro>
+  <h2>Follow on the ceiling</h2>
+  <span class="lead" id="fmsg">Tap ⌖ on a tracked flight and the ceiling map flies along with it while the board locks onto it.</span>
+  <input type="hidden" id="fq">
+  <button class="btn" id="fstop" style="display:none" onclick="follow(true)">Stop following</button>
+</section>
+<section>
+  <details class="hist"><summary>Tracking history <span class="val" id="histn"></span></summary>
+    <div id="histlist" style="margin-top:10px"></div></details>
+</section>
+</div>
+
+<!-- ============ SLEEP ============ -->
+<div class="tab" data-tab="sleep">
+<section>
+  <h2>Sleep</h2>
+  <div class="grid">
+    <button class="btn big" onclick="send({sleep_now:true},'Lights off')">Lights off now</button>
+    <button class="btn wake" onclick="send({sleep_minutes:0,sleep_now:false},'Awake!')">Wake up</button>
+  </div>
+  <div class="grid three" style="margin-top:10px">
+    <button class="btn" onclick="send({sleep_minutes:15},'Sleep in 15 min')">15 min</button>
+    <button class="btn" onclick="send({sleep_minutes:30},'Sleep in 30 min')">30 min</button>
+    <button class="btn" onclick="send({sleep_minutes:60},'Sleep in 1 hour')">1 hour</button>
+  </div>
+  <div id="status"></div>
+</section>
+<section class="grown">
+  <h2>Bedtime</h2>
+  <div class="row" style="display:block"><label>Bedtime: <span class="val" id="bedv"></span>
+    <small class="hint">the screens dim from here</small></label>
+    <input type="range" id="bed" min="960" max="1425" step="15"></div>
+  <div class="row" style="display:block"><label>Sleep timer: <span class="val" id="offv"></span>
+    <small class="hint">screens switch off this long after bedtime, once they're asleep</small></label>
+    <input type="range" id="off" min="0" max="300" step="15"></div>
+  <div class="row"><label>Wake up at <small class="hint">dimming and the sleep timer end</small></label><input type="time" id="ne"></div>
+  <div class="row" style="display:block"><label>Board at night <span class="val" id="nbv"></span></label><input type="range" id="nb" min="5" max="100" step="5"></div>
+  <div class="row" style="display:block"><label>Ceiling at night <span class="val" id="ncv"></span></label><input type="range" id="nc" min="5" max="100" step="5"></div>
+</section>
+<section class="grown">
+  <h2>TV &amp; projector</h2>
+  <div class="row"><label>Switch the TV/projector too <small class="hint">off when the board sleeps, on when it wakes</small></label><div class="tog" data-k="tv_control"></div></div>
+  <div class="row" id="tvNightRow"><label>Off for the whole night <small class="hint">from bedtime, not just the sleep timer</small></label><div class="tog" data-k="night_off"></div></div>
+  <label style="display:block;margin-top:10px;font-weight:700">How SkyBoard switches it
+    <small class="hint">HDMI works with most TVs; infrared presses the projector remote's button for you (needs the IR board)</small></label>
+  <div class="grid" id="pctl" style="margin-top:6px">
+    <div class="opt" data-v="cec">HDMI (CEC)</div><div class="opt" data-v="ir">Infrared</div>
+  </div>
+  <div id="irbox" style="display:none;margin-top:10px">
+    <div class="sub" id="irstate" style="margin:0 0 8px"></div>
+    <div class="grid">
+      <button class="btn" onclick="irLearn('power')">Learn power button</button>
+      <button class="btn" onclick="irLearn('ok')">Learn OK button</button>
+    </div>
+    <div class="row"><label>Asks "Power off?" first <small class="hint">presses OK after power, like the HY300</small></label><div class="tog" data-k="ir_confirm"></div></div>
+  </div>
+  <div class="grid" style="margin-top:8px">
+    <button class="btn" onclick="tv('on')">On</button><button class="btn" onclick="tv('off')">Off</button>
+  </div>
+  <div class="sub" id="tvmsg" style="margin:8px 0 0"></div>
+</section>
+<section class="grown">
+  <h2>Phones for the family</h2>
+  <span class="lead">Each phone can be set to <b>Kids</b> (Spotter's Book and the fun settings), <b>Teens</b> (everything except the
+    grown-up settings) or <b>Grown-ups</b> – tap the button at the top. With a parent PIN set, moving up a level asks for it.</span>
+  <label style="display:block;font-weight:700;margin-top:4px">New phones start as</label>
+  <div class="grid three" id="defprof" style="margin-top:8px">
+    <div class="opt" data-v="kids">🧒 Kids</div><div class="opt" data-v="teens">🧑 Teens</div><div class="opt" data-v="grown">👨 Grown-ups</div>
+  </div>
+</section>
+<section class="grown">
+  <h2>Kid mode</h2>
+  <div class="sub" id="kidstate" style="margin:0 0 8px"></div>
+  <div class="grid" id="kidlock">
+    <div class="opt" data-v="bedtime">Lock at bedtime</div>
+    <div class="opt" data-v="always">Lock all the time</div>
+  </div>
+  <div class="two"><input type="password" id="kidpin" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="Parent PIN (4-8 digits)"><button class="go" id="kidset">Set PIN</button></div>
+  <div class="grid" style="margin-top:10px">
+    <button class="btn wake" id="kidon">Turn kid mode on</button><button class="btn" id="kidoff">Turn it off</button>
+  </div>
+  <div class="sub" style="margin:8px 0 0">While locked, only “Lights off” and the sleep buttons work. Forgot the PIN? See the README.</div>
+</section>
+</div>
+
+<!-- ============ LOG ============ -->
+<div class="tab" data-tab="log">
+<section>
+  <h2>Spotter's logbook</h2>
+  <div class="stat">
+    <div><b id="lgToday">–</b><small>planes today</small></div>
+    <div><b id="lgWeek">–</b><small>this week</small></div>
+    <div><b id="lgAll">–</b><small>all time</small></div>
+  </div>
+  <div class="stat" style="margin-top:8px;grid-template-columns:1fr 1fr">
+    <div><b id="lgAir">–</b><small>airlines spotted</small></div>
+    <div><b id="lgTypes">–</b><small>aircraft types</small></div>
+  </div>
+</section>
+<section data-pro>
+  <h2>For the kids</h2>
+  <span class="lead">The Spotter's Book has their airline sticker album, aircraft collection, records and badges to earn.
+    It works even when kid mode is locked.</span>
+  <div class="grid">
+    <a class="btn wake" id="lgOpen" href="/book" target="_blank" style="text-align:center;text-decoration:none">Open the book</a>
+    <button class="btn" id="lgShow">Show on the board</button>
+  </div>
+</section>
+<section data-pro>
+  <h2>Newest in the book</h2>
+  <div id="lgRecent"></div>
+</section>
+<section>
+  <h2>Today's records</h2>
+  <div id="lgRec"></div>
+</section>
+<section>
+  <h2>Rarest visitors</h2>
+  <div id="lgRare"></div>
+</section>
+<section>
+  <h2>Alerts</h2>
+  <div class="row"><label>Pop-up alerts on the board <small class="hint">emergencies, military, A380s, new logbook entries</small></label><div class="tog" data-k="alerts"></div></div>
+  <div class="row" id="chimeRow"><label>Play a chime <small class="hint">never while asleep</small></label><div class="tog" data-k="alert_sound"></div></div>
+</section>
+</div>
+
+<!-- ============ MORE ============ -->
+<div class="tab" data-tab="more">
+<section>
+  <h2>This screen</h2>
+  <div class="two" id="renameRow" style="margin-top:0"><input type="text" id="uname" placeholder="Name this screen (e.g. Kids room)"><button class="go" onclick="rename()">Save</button></div>
+  <div class="row" style="margin-top:6px"><label>Kilometres instead of miles</label><div class="tog" id="metric"></div></div>
+  <div class="row" style="display:block"><label>Most planes at once: <span class="val" id="maxpv"></span>
+    <small class="hint">the nearest ones are kept · fewer = smoother on a busy sky</small></label>
+    <input type="range" id="maxp" min="1" max="60" step="1"></div>
+  <div class="row" style="display:block"><label>Update every <span class="val" id="pollv"></span>
+    <small class="hint">faster = smoother, more internet use</small></label>
+    <input type="range" id="poll" min="1" max="10" step="1"></div>
+</section>
+<section>
+  <h2>Screens</h2>
+  <div id="scrlist"><div class="sub" style="margin:0">Looking for screens…</div></div>
+  <button class="btn" id="scrrestart" style="margin-top:10px">Restart screens</button>
+</section>
+<section>
+  <h2>Flight data</h2>
+  <span class="lead">SkyBoard takes turns between the services switched on, so none gets too many requests,
+    and if one is busy the next answers straight away.</span>
+  <div id="pool"></div>
+  <div class="addrow" id="fiRow" style="margin-top:8px"><input type="password" id="fikey" placeholder="FlyItalyADSB key (free, by email)"><button class="go" style="min-width:64px" onclick="send({flyitaly_key:$('fikey').value.trim()},'Key saved').then(()=>{$('fikey').value='';loadSettings()})">Save</button></div>
+</section>
+<section>
+  <h2>Flight routes</h2>
+  <div class="grid three" id="routesrc">
+    <div class="opt" data-v="adsblol">adsb.lol</div>
+    <div class="opt" data-v="both">+ adsbdb</div>
+    <div class="opt" data-v="off">Off</div>
+  </div>
+  <div class="sub" style="margin:8px 0 0">adsb.lol is open data (ODbL). Adding adsbdb finds more routes but is for personal use only.</div>
+</section>
+<section>
+  <h2>Airline logos</h2>
+  <div class="row"><label>Logos on this screen</label><span class="val" id="logocount">–</span></div>
+  <input type="file" id="logofile" accept=".zip" style="display:none">
+  <button class="btn" id="logodl" style="margin-top:6px">Download free logo pack (personal use)</button>
+  <div class="sub" style="margin:8px 0 0">~880 airlines from a community collection (github.com/bchoubert/airline-logos). Its terms allow
+    personal and open-source use only - not for units you sell.</div>
+  <button class="btn" id="logoxl" style="margin-top:10px">Fill the gaps: bigger logo pack (personal use)</button>
+  <div class="sub" style="margin:8px 0 0">About 4,000 more airlines, cargo, charter and business-jet operators (github.com/Jxck-S/airline-logos,
+    collected from flight-tracking sites - for identification and personal use only, not for units you sell). Only adds airlines
+    that have no logo yet; never replaces one you already have. About a 90 MB download.</div>
+  <button class="btn" id="logobtn" style="margin-top:10px">Add your own logos (.zip)</button>
+  <div class="sub" style="margin:8px 0 0">A zip of images named by airline code - BAW.png, EZY.svg, RYR.png… Airlines without a logo show a colour badge.</div>
+</section>
+<section data-pro>
+  <h2>Livery pictures</h2>
+  <div class="row"><label>Livery pictures on this screen</label><span class="val" id="livcount">–</span></div>
+  <div class="row"><label>Official livery pack</label><span class="val" id="livpack">–</span></div>
+  <div class="upcard" id="livcard"><div><b id="livcardt"></b><small id="livcards"></small></div>
+    <div class="seg"><button class="btn" id="livnotes">See what's new</button><button class="btn wake" id="livget">Download</button></div></div>
+  <button class="btn" id="livsync" style="margin-top:6px">Check for new liveries</button>
+  <input type="file" id="livfile" accept=".zip" style="display:none">
+  <button class="btn" id="livbtn" style="margin-top:6px">Add livery pictures (.zip)</button>
+  <div class="sub" style="margin:8px 0 0">Side-view pictures of planes in airline colours, facing right, named BAW.png (any BA plane) or
+    BAW-A320.png (that type). Your own pictures are used before the official pack.</div>
+</section>
+<section>
+  <h2>About</h2>
+  <div class="sub" style="margin:0">Airline names, logos and other trademarks shown on SkyBoard belong to their owners and are used only to
+    identify which airline is flying. SkyBoard is not affiliated with, sponsored or endorsed by any airline.
+    Flight data © adsb.lol contributors (ODbL), routes also from adsbdb.com when switched on, and your own receiver.
+    Live aircraft from adsb.lol (ODbL), airplanes.live, adsb.fi (opendata.adsb.fi) and FlyItalyADSB, whichever are switched on.
+    Weather data from MET Norway (CC BY 4.0). Maps: OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors.
+    Place search: OurAirports (public domain), OpenStreetMap Nominatim, postcodes.io. Coastlines: Natural Earth. Map engine: MapLibre (BSD).</div>
+</section>
+<section>
+  <h2>Phone app</h2>
+  <div class="row"><label>Address</label><span class="val">skyboard.local</span></div>
+  <div class="sub" style="margin:0">On your phone use <b>Share → Add to Home Screen</b> (iPhone) or <b>⋮ → Add to Home screen</b> (Android) for a SkyBoard app icon.</div>
+</section>
+<section>
+  <h2>Software</h2>
+  <div class="row"><label>On this SkyBoard</label><span class="val" id="ver">–</span></div>
+  <div class="row"><label>Latest version</label><span class="val" id="verlatest">–</span></div>
+  <div class="upcard" id="upcard"><div><b id="upcardt"></b><small>Your settings and Spotter's Book are kept.</small></div>
+    <div class="seg"><button class="btn" id="upnotes">What's new</button><button class="btn wake" id="upinstall">Install</button></div></div>
+  <button class="btn" id="upcheck" style="margin-top:6px">Check for updates</button>
+  <div class="sub" id="upmsg" style="margin:8px 0 0">SkyBoard never updates by itself - you choose when.</div>
+  <input type="file" id="upfile" accept=".zip" style="display:none">
+  <button class="btn" id="upbtn" style="margin-top:10px">Install an update file (.zip)</button>
+  <div class="sub" style="margin:8px 0 0">Goes to the screen picked at the top - pick “All screens” to update every SkyBoard. Settings are kept.</div>
+  <button class="btn" id="reboot" style="margin-top:12px">Restart screen</button>
+  <a class="btn" id="diag" style="margin-top:12px;text-align:center;text-decoration:none" target="_blank">Check route lookups</a>
+</section>
+<section>
+  <h2>Reset</h2>
+  <button class="btn" id="wifireset">Reset Wi-Fi</button>
+  <div class="sub" style="margin:8px 0 0">For a new router or a new house. The screen restarts and shows the
+    <b>SkyBoard-Setup</b> Wi-Fi so you can pick the new network. (If the Wi-Fi it knows disappears for 10 minutes it does this by itself.)</div>
+  <button class="btn danger" id="freset" style="margin-top:12px">Factory reset</button>
+  <div class="sub" style="margin:8px 0 0">Wipes all settings, the logbook and kid mode PIN. Logos are kept.</div>
+</section>
+</div>
+
+
+
+<div id="notes"><div class="nbox"><button class="ic nx" onclick="$('notes').classList.remove('on')" aria-label="Close"><span data-ic="x"></span></button>
+  <div class="step" id="nkind"></div><h3 id="ntitle"></h3><div class="nsub" id="nsub"></div><ul id="nlist"></ul>
+  <button class="btn wake" id="ngo" style="width:100%;margin-top:14px"></button></div></div>
+<div id="wz">
+  <div class="hero" id="wzhero"><div class="top">
+    <button class="ic" id="wzback" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="bar" id="wzdots"></div>
+    <button class="lnk" id="wzskip">Skip</button></div></div>
+  <div class="in"><div id="wzbody"></div></div>
+  <div class="foot"><button id="wznext">Continue</button></div>
+</div>
+<div id="profsheet" onclick="if(event.target===this)profSheet(false)"><div class="box">
+  <h3>Who's using this phone?</h3><p id="profhint">Kids get the Spotter's Book and the fun settings. Teens get everything except the grown-up settings.</p>
+  <button class="pf" data-p="kids"><span class="e" data-ic="baby"></span><span><b>Kids</b><small>Spotter's Book, board &amp; ceiling looks, lights off</small></span></button>
+  <button class="pf" data-p="teens"><span class="e" data-ic="user"></span><span><b>Teens</b><small>plus tracking, filters, visiting places, alerts and sleep timers</small></span></button>
+  <button class="pf" data-p="grown"><span class="e" data-ic="users"></span><span><b>Grown-ups</b><small>everything, including updates, Wi-Fi, bedtime and kid mode</small></span></button>
+</div></div>
+
+<div id="toast">Sent</div>
+<script>
+// opened on the SkyBoard's own screen (swipe-down panel): bigger, and tell the board we're in use
+const EMBEDDED = new URLSearchParams(location.search).has("embedded");
+if (EMBEDDED) {
+  document.documentElement.style.zoom = Math.max(1, Math.min(1.6, innerHeight / 620)).toFixed(2);
+  ["pointerdown", "scroll", "input", "change"].forEach(ev => addEventListener(ev, () => parent.postMessage("sb-active", "*"), true));
+}
+</script>
+<script src="lookups.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const OFF_BY_DEFAULT = ["flap_sound", "military_only", "alert_sound", "weather", "tv_control", "night_off", "ceiling_grid"];
+// kid mode: any change the box refuses with {locked:true} asks for the parent PIN once,
+// then it's sent along (as a header) for the rest of this visit
+const _fetch = window.fetch.bind(window);
+const PIN = () => { try { return sessionStorage.getItem("sb_pin") || ""; } catch (e) { return ""; } };
+window.fetch = async (url, opt = {}) => {
+  if (!opt.method || opt.method === "GET") return _fetch(url, opt);
+  const go = () => _fetch(url, { ...opt, headers: { ...(opt.headers || {}), ...(PIN() ? { "X-SkyBoard-PIN": PIN() } : {}) } });
+  let r = await go();
+  try {
+    if ((await r.clone().json()).locked) {
+      if (PROFILE === "kids") return r;               // kids: no PIN prompt, just a friendly "ask a grown-up"
+      const p = prompt(PIN() ? "Wrong PIN - try again" : "🔒 Kid mode is on. Parent PIN:");
+      if (!p) return r;
+      try { sessionStorage.setItem("sb_pin", p.trim()); } catch (e) {}
+      r = await go();
+      if ((await r.clone().json()).locked) { try { sessionStorage.removeItem("sb_pin"); } catch (e) {} alert("Wrong PIN"); }
+    }
+  } catch (e) {}
+  return r;
+};
+let S = {};
+const deb = {};
+// ---- phone profiles (1.22): this phone is Kids, Teens or Grown-ups. Stored on the phone; moving UP asks for the
+// parent PIN (when one is set). A phone that has never chosen starts as the box's "New phones start as" setting.
+const RANK = { kids: 0, teens: 1, grown: 2 };
+const PNAME = { kids: "Kids", teens: "Teens", grown: "Grown-ups" };
+let PROFILE = null;
+try { PROFILE = localStorage.getItem("sb_profile"); } catch (e) {}
+function setProfile(p) {
+  PROFILE = p; try { localStorage.setItem("sb_profile", p); } catch (e) {}
+  document.body.dataset.profile = p;
+  $("prof").textContent = PNAME[p];
+  document.querySelectorAll(".pf").forEach(b => b.classList.toggle("on", b.dataset.p === p));
+  const sb = document.querySelector('#tabs button[data-t="sleep"]');
+  if (sb) sb.childNodes[1].textContent = p === "grown" ? "Sleep & kid mode" : "Sleep";
+  if (p === "teens" && document.querySelector('.tab.on[data-tab="more"]')) showTab("board");
+  if (p !== "kids" && !document.querySelector(".tab.on")) showTab("board");
+  scrollTo(0, 0);
+}
+function profSheet(on) { $("profsheet").classList.toggle("on", on); }
+async function chooseProfile(p) {
+  if (RANK[p] > RANK[PROFILE] && S.kid_pin_set) {
+    const pin = prompt("Grown-up PIN to switch to " + PNAME[p] + ":");
+    if (!pin) return;
+    try {
+      const r = await (await fetch(base(targets()[0]) + "/api/pin-check", { method: "POST", body: JSON.stringify({ pin: pin.trim() }) })).json();
+      if (!r.ok) { alert("Wrong PIN"); return; }
+      try { sessionStorage.setItem("sb_pin", pin.trim()); } catch (e) {}
+    } catch (e) { alert("Can't reach the SkyBoard"); return; }
+  }
+  setProfile(p); profSheet(false); toast(PNAME[p]);
+}
+let UNITS = [], SEL = "self";       // SEL = unit id, "self", or "all"
+try { SEL = localStorage.getItem("sb_unit") || "self"; } catch (e) {}
+
+// military spotting hotspots: [name, lat, lon, what you'll see]
+const MIL_PLACES = [
+  ["Mach Loop", 52.703, -3.795, "low-level jets, Wales"],
+  ["RAF Coningsby", 53.093, -0.166, "Typhoons"],
+  ["RAF Marham", 52.648, 0.551, "F-35B"],
+  ["RAF Lakenheath", 52.409, 0.561, "USAF F-35A, F-15E"],
+  ["RAF Mildenhall", 52.362, 0.486, "USAF tankers, Ospreys"],
+  ["RAF Brize Norton", 51.750, -1.584, "Voyager, A400M, C-17"],
+  ["RAF Fairford", 51.682, -1.790, "bombers, RIAT airshow"],
+  ["RAF Waddington", 53.166, -0.524, "Red Arrows, Rivet Joint"],
+  ["RAF Lossiemouth", 57.705, -3.339, "Typhoons, P-8 Poseidon"],
+  ["RAF Valley", 53.248, -4.535, "Hawk fast-jet training"],
+  ["RAF Odiham", 51.234, -0.943, "Chinooks"],
+  ["RNAS Yeovilton", 51.009, -2.639, "Navy helicopters"],
+  ["Boscombe Down", 51.152, -1.747, "test flying"],
+  ["Ramstein", 49.437, 7.600, "USAF hub, Germany"],
+  ["Aviano", 46.031, 12.596, "USAF F-16s, Italy"],
+  ["Leeuwarden", 53.229, 5.761, "Dutch F-35s"],
+  ["Nellis AFB", 36.236, -115.034, "Red Flag, Las Vegas"],
+  ["Edwards AFB", 34.905, -117.884, "test centre, California"],
+  ["NAS Oceana", 36.821, -76.033, "US Navy Super Hornets"],
+];
+const PLACES = [
+  ["Rome", 41.9028, 12.4964], ["Paris", 48.8566, 2.3522], ["New York", 40.7128, -74.006],
+  ["Dubai", 25.2048, 55.2708], ["Tokyo", 35.6762, 139.6503], ["Heathrow", 51.47, -0.4543],
+  ["Amsterdam", 52.3676, 4.9041], ["Madrid", 40.4168, -3.7038], ["Barcelona", 41.3874, 2.1686],
+  ["Berlin", 52.52, 13.405], ["Frankfurt", 50.1109, 8.6821], ["Istanbul", 41.0082, 28.9784],
+  ["Orlando", 28.5383, -81.3792], ["Los Angeles", 34.0522, -118.2437], ["Las Vegas", 36.1699, -115.1398],
+  ["Chicago", 41.8781, -87.6298], ["Toronto", 43.6532, -79.3832], ["Reykjavik", 64.1466, -21.9426],
+  ["Dublin", 53.3498, -6.2603], ["Edinburgh", 55.9533, -3.1883], ["Manchester", 53.4808, -2.2426],
+  ["Palma", 39.5696, 2.6502], ["Tenerife", 28.2916, -16.6291], ["Faro", 37.0194, -7.9322],
+  ["Athens", 37.9838, 23.7275], ["Cairo", 30.0444, 31.2357], ["Doha", 25.2854, 51.531],
+  ["Singapore", 1.3521, 103.8198], ["Hong Kong", 22.3193, 114.1694], ["Bangkok", 13.7563, 100.5018],
+  ["Sydney", -33.8688, 151.2093], ["Cape Town", -33.9249, 18.4241], ["Rio", -22.9068, -43.1729],
+  ["Gibraltar", 36.1408, -5.3536, "runway crosses a road"], ["Maho Beach", 18.041, -63.1089, "planes over the beach"],
+  ["Barra", 57.0228, -7.4431, "lands on the sand"], ["Honolulu", 21.3069, -157.8583], ["Anchorage", 61.2181, -149.9003]
+];
+
+const START_VER = {};
+function base(u) { return u.self ? "" : `http://${u.ip}:${u.port}`; }
+function targets() {
+  if (SEL === "all") return UNITS.length ? UNITS : [{ self: true }];
+  return [UNITS.find(u => u.id === SEL) || UNITS.find(u => u.self) || { self: true }];
+}
+async function loadUnits() {
+  try { UNITS = await (await fetch("/api/peers", { cache: "no-store" })).json(); } catch (e) { UNITS = []; }
+  if (SEL !== "all" && !UNITS.find(u => u.id === SEL)) SEL = (UNITS.find(u => u.self) || {}).id || "self";
+  const box = $("units");
+  box.style.display = UNITS.length > 1 ? "flex" : "none";     // only one SkyBoard: nothing to pick
+  box.innerHTML = UNITS.map(u => `<div class="unit${u.id === SEL ? " on" : ""}" data-id="${u.id}">${u.name}<small>${u.self ? "this one" : u.ip}</small></div>`).join("")
+    + (UNITS.length > 1 ? `<div class="unit${SEL === "all" ? " on" : ""}" data-id="all">All screens<small>${UNITS.length} found</small></div>` : "");
+  box.querySelectorAll(".unit").forEach(el => el.onclick = async () => {
+    SEL = el.dataset.id; try { localStorage.setItem("sb_unit", SEL); } catch (e) {}
+    await loadUnits(); await loadSettings();
+  });
+  if ($("renameRow")) $("renameRow").style.display = SEL === "all" ? "none" : "";
+}
+async function loadSettings() {
+  try { S = await (await fetch(base(targets()[0]) + "/api/settings", { cache: "no-store" })).json(); } catch (e) {}
+  $("uname").value = S.unit_name || "";
+  paint(); status();
+}
+function renamePrompt() {
+  if (SEL === "all") return toast("Pick one screen to rename");
+  const n = prompt("Name this SkyBoard", S.unit_name || "SkyBoard");
+  if (n && n.trim()) send({ unit_name: n.trim() }, "Renamed").then(() => { loadUnits(); loadSettings(); });
+}
+function toggleSheet(force) {
+  const open = force === undefined ? !$("sheet").classList.contains("open") : force;
+  $("sheet").classList.toggle("open", open); $("secbtn").classList.toggle("open", open);
+}
+document.addEventListener("click", e => { if (!e.target.closest("#sheet,#secbtn")) toggleSheet(false); });
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+// ---- filters
+const ICON = {
+  plane: '<svg viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
+  jet: '<svg viewBox="0 0 24 24"><path d="M20 15v-1.5l-7-4V5a1 1 0 0 0-2 0v4.5l-7 4V15l7-2v5l-1.5 1v1.5L12 20l2.5.5V19L13 18v-5z"/></svg>',
+  light: '<svg viewBox="0 0 24 24"><path d="M22 10.5v2H13v5h3v1.5H8V17.5h3v-5H2v-2h9V7h-1V5.5h4V7h-1v3.5zM11.5 3h1v2h-1z"/></svg>',
+  heli: '<svg viewBox="0 0 24 24"><path d="M3 5h12v1.5H9.8V8H14a5 5 0 0 1 5 4l3 .5v1.5l-3-.3A5 5 0 0 1 14 17h-1v1.5h4V20H7v-1.5h4V17A5 5 0 0 1 9 8.2V6.5H3z"/></svg>',
+  other: '<svg viewBox="0 0 24 24"><path d="M12 4a5 5 0 0 0-5 5h2a3 3 0 1 1 3 3h-1v3h2v-1.2A5 5 0 0 0 12 4zm-1 13h2v2h-2z"/></svg>'
+};
+const TYPE_GROUPS = [["commercial", "Commercial", "airliners and cargo", ICON.plane], ["small_jets", "Small jets", "business jets", ICON.jet],
+               ["light", "Light aircraft", "Cessnas, Pipers, trainers", ICON.light], ["heli", "Helicopters", "air ambulance, police, offshore", ICON.heli],
+               ["other", "Other", "gliders, military, not yet classified", ICON.other]];
+const POOL_INFO = [["adsblol", "adsb.lol", "open data - fine for products"], ["airplaneslive", "airplanes.live", "personal use only"],
+                   ["adsbfi", "adsb.fi", "personal use only"], ["flyitaly", "FlyItalyADSB", "needs a free key - commercial use allowed"]];
+function paintPool() {
+  const on = S.data_pool || ["adsblol"];
+  $("pool").innerHTML = POOL_INFO.map(([k, n, h]) => `<div class="trow"><label>${n}<small>${h}${k === "flyitaly" ? (S.flyitaly_key_set ? " · key saved ✓" : " · no key yet") : ""}</small></label>
+    <div class="tog${on.includes(k) ? " on" : ""}" data-p="${k}"></div></div>`).join("");
+  $("pool").querySelectorAll(".tog").forEach(t => t.onclick = () => {
+    const next = on.includes(t.dataset.p) ? on.filter(x => x !== t.dataset.p) : on.concat([t.dataset.p]);
+    if (!next.length) return toast("Keep at least one on");
+    S.data_pool = next; paintPool(); send({ data_pool: next }, "Flight data updated");
+  });
+}
+function paintFilters() {
+  const st = Object.assign({ commercial: true, small_jets: true, light: true, heli: true, other: true }, S.show_types || {});
+  $("types").innerHTML = TYPE_GROUPS.map(([k, n, h, ic]) => `<div class="trow">${ic}<label>${n}<small>${h}</small></label><div class="tog${st[k] ? " on" : ""}" data-g="${k}"></div></div>`).join("");
+  $("types").querySelectorAll(".tog").forEach(t => t.onclick = () => {
+    const next = Object.assign({}, st, { [t.dataset.g]: !st[t.dataset.g] });
+    if (!Object.values(next).some(Boolean)) return toast("Keep at least one on");
+    S.show_types = next; paintFilters(); send({ show_types: next }, "Filters saved");
+  });
+  const al = S.airlines || [];
+  $("airlist").innerHTML = al.length ? al.map(c => `<span>${esc(c)}<button data-c="${esc(c)}">✕</button></span>`).join("")
+    : `<span style="padding:7px 12px;color:var(--mut);font-weight:500">Every airline</span>`;
+  $("airlist").querySelectorAll("button").forEach(b => b.onclick = () => send({ airlines: al.filter(c => c !== b.dataset.c) }, "Removed"));
+  const lo = S.min_altitude_ft || 0, hi = S.max_altitude_ft || 45000;
+  $("altlo").value = lo; $("althi").value = hi; paintAlt();
+}
+function altText(ft) { return S.units === "metric" ? Math.round(ft * 0.3048).toLocaleString() + " m" : (+ft).toLocaleString() + " ft"; }
+function paintAlt() {
+  let lo = +$("altlo").value, hi = +$("althi").value;
+  if (lo > hi - 500) { if (document.activeElement === $("altlo")) lo = $("altlo").value = hi - 500; else hi = $("althi").value = lo + 500; }
+  $("altv").textContent = (lo ? altText(lo) : "Ground") + " – " + (hi >= 45000 ? "no limit" : altText(hi));
+  $("altfill").style.left = `calc(13px + ${lo / 45000} * (100% - 26px))`;
+  $("altfill").style.right = `calc(13px + ${1 - hi / 45000} * (100% - 26px))`;
+}
+["altlo", "althi"].forEach(id => $(id).oninput = () => {
+  paintAlt();
+  const hi = +$("althi").value;
+  later("alt", { min_altitude_ft: +$("altlo").value, max_altitude_ft: hi >= 45000 ? 0 : hi }, "Altitude set");
+});
+function addAirline() {
+  const c = $("alq").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (c.length < 2) return toast("Type a 2 or 3 letter code");
+  const al = S.airlines || [];
+  if (al.length >= 10) return toast("10 airlines max");
+  $("alq").value = ""; send({ airlines: al.concat([c]) }, "Airline added");
+}
+
+// ---- map, place search and tracking areas
+let MAP = null, PICK = null, MAPREADY = false;
+const AREA_COL = ["#5ac8fa", "#ffd60a", "#ff9f0a"];
+function circle(lat, lon, nm, n = 72) {
+  const pts = [], R = 3440.065, d = nm / R, la = lat * Math.PI / 180, lo = lon * Math.PI / 180;
+  for (let i = 0; i <= n; i++) {
+    const b = i / n * 2 * Math.PI;
+    const la2 = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
+    const lo2 = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(la2));
+    pts.push([lo2 * 180 / Math.PI, la2 * 180 / Math.PI]);
+  }
+  return { type: "Feature", properties: {}, geometry: { type: "Polygon", coordinates: [pts] } };
+}
+function loadMapLib() {
+  return new Promise((ok, bad) => {
+    if (window.maplibregl) return ok();
+    const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/vendor/maplibre-gl.css"; document.head.appendChild(css);
+    const js = document.createElement("script"); js.src = "/vendor/maplibre-gl.js"; js.onload = ok; js.onerror = bad; document.head.appendChild(js);
+  });
+}
+async function initMap() {
+  if (MAP) { MAP.resize(); return; }
+  try { await loadMapLib(); } catch (e) { $("map").innerHTML = `<div class="msg">Couldn't load the map</div>`; return; }
+  const home = [S.home_lon ?? S.lon ?? -1.5, S.home_lat ?? S.lat ?? 53.5];
+  try {
+    MAP = new maplibregl.Map({ container: "map", style: "https://tiles.openfreemap.org/styles/dark", center: home, zoom: 7,
+                               attributionControl: { compact: true }, dragRotate: false, pitchWithRotate: false });
+  } catch (e) { $("map").innerHTML = `<div class="msg">This phone can't show the map (needs WebGL)</div>`; MAP = null; return; }
+  MAP.touchZoomRotate.disableRotation();
+  MAP.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  MAP.on("error", e => { if (!MAPREADY) $("map").insertAdjacentHTML("beforeend", `<div class="msg" style="background:#000c">The map needs internet on your phone</div>`); MAPREADY = true; });
+  MAP.on("load", () => {
+    MAPREADY = true;
+    const empty = { type: "FeatureCollection", features: [] };
+    ["areas", "pick", "planes"].forEach(id => MAP.addSource(id, { type: "geojson", data: empty }));
+    MAP.addLayer({ id: "areas-fill", type: "fill", source: "areas", paint: { "fill-color": ["get", "c"], "fill-opacity": 0.10 } });
+    MAP.addLayer({ id: "areas-line", type: "line", source: "areas", paint: { "line-color": ["get", "c"], "line-width": 2 } });
+    MAP.addLayer({ id: "pick-fill", type: "fill", source: "pick", paint: { "fill-color": "#fff", "fill-opacity": 0.08 } });
+    MAP.addLayer({ id: "pick-line", type: "line", source: "pick", paint: { "line-color": "#fff", "line-width": 2, "line-dasharray": [2, 2] } });
+    MAP.addLayer({ id: "planes", type: "circle", source: "planes", paint: { "circle-radius": 4, "circle-color": ["get", "c"],
+                   "circle-stroke-color": "#000", "circle-stroke-width": 1 } });
+    MAP.addLayer({ id: "plane-labels", type: "symbol", source: "planes", minzoom: 7.5,
+                   layout: { "text-field": ["get", "cs"], "text-size": 11, "text-offset": [0, 1.1], "text-font": ["Noto Sans Regular"] },
+                   paint: { "text-color": "#ddd", "text-halo-color": "#000", "text-halo-width": 1 } });
+    paintMap(); refreshPlanes();
+  });
+  MAP.on("click", e => setPick({ name: "Dropped pin", sub: e.lngLat.lat.toFixed(4) + ", " + e.lngLat.lng.toFixed(4), lat: e.lngLat.lat, lon: e.lngLat.lng }, false));
+}
+function paintMap() {
+  if (!MAP || !MAP.getSource || !MAP.getSource("areas")) return;
+  const hl = S.home_lat ?? S.lat, hn = S.home_lon ?? S.lon;
+  const feats = [];
+  if (hl != null) { const f = circle(hl, hn, S.radius_nm || 25); f.properties = { c: "#ffffff" }; feats.push(f); }
+  (S.areas || []).forEach((a, i) => { const f = circle(a.lat, a.lon, a.r_nm); f.properties = { c: AREA_COL[i % 3] }; feats.push(f); });
+  MAP.getSource("areas").setData({ type: "FeatureCollection", features: feats });
+  MAP.getSource("pick").setData(PICK ? { type: "FeatureCollection", features: [circle(PICK.lat, PICK.lon, +$("pr").value / 1.15078)] }
+                                     : { type: "FeatureCollection", features: [] });
+}
+async function refreshPlanes() {
+  if (!MAP || !MAPREADY || !MAP.getSource("planes") || !document.querySelector('.tab.on[data-tab="where"]')) return;
+  try {
+    const [sky, ov] = await Promise.all(["/api/sky", "/api/overhead"].map(u => fetch(base(targets()[0]) + u, { cache: "no-store" }).then(r => r.json())));
+    const seen = new Set(), feats = [];
+    [...(ov.planes || []), ...(sky.planes || [])].forEach(p => {
+      if (seen.has(p.hex)) return; seen.add(p.hex);
+      const i = (S.areas || []).findIndex(a => a.name === p.area);
+      feats.push({ type: "Feature", properties: { cs: p.callsign || p.reg || "", c: p.tracked ? "#34c759" : i >= 0 ? AREA_COL[i % 3] : "#ffffff" },
+                   geometry: { type: "Point", coordinates: [p.lon, p.lat] } });
+    });
+    MAP.getSource("planes").setData({ type: "FeatureCollection", features: feats });
+  } catch (e) {}
+}
+setInterval(refreshPlanes, 5000);
+const KIND_ICON = { airport: ic("plane"), military: ic("shield"), place: ic("map-pin") };
+async function findPlace() {
+  const q = $("pq").value.trim(); if (!q) return;
+  $("pres").innerHTML = `<div class="sub" style="margin:8px 0 0">Searching…</div>`;
+  try {
+    const r = await (await fetch(base(targets()[0]) + "/api/geocode?q=" + encodeURIComponent(q))).json();
+    const res = r.results || [];
+    $("pres").innerHTML = res.length ? res.map((x, i) => `<div class="res" data-i="${i}"><div class="k">${KIND_ICON[x.kind] || "⌖"}</div>
+      <div class="t"><b>${esc(x.name)}</b><small>${esc(x.sub || "")}</small></div></div>`).join("")
+      : `<div class="sub" style="margin:8px 0 0">Nothing found - try adding the town or country</div>`;
+    $("pres").querySelectorAll(".res").forEach(el => el.onclick = () => { setPick(res[+el.dataset.i], true); $("pres").innerHTML = ""; });
+  } catch (e) { $("pres").innerHTML = `<div class="sub" style="margin:8px 0 0">Can't search right now</div>`; }
+}
+function setPick(x, fly) {
+  PICK = x;
+  $("psel").style.display = "block"; $("pname").textContent = x.name; $("psub").textContent = x.sub || "";
+  $("pr").value = x.kind === "airport" || x.kind === "military" ? 8 : 10; $("prv").textContent = $("pr").value + " miles";
+  $("padd").disabled = (S.areas || []).length >= 3; $("padd").textContent = (S.areas || []).length >= 3 ? "3 areas max" : "Track this area";
+  if (MAP && fly) MAP.flyTo({ center: [x.lon, x.lat], zoom: 9 });
+  paintMap();
+}
+$("pr").oninput = e => { $("prv").textContent = e.target.value + " miles"; paintMap(); };
+$("padd").onclick = () => {
+  if (!PICK) return;
+  let name = (PICK.name === "Dropped pin" ? prompt("Name this area", "") : PICK.name) || "Area";
+  name = name.replace(/ (International )?Airport$/i, "").slice(0, 20);
+  send({ areas: (S.areas || []).concat([{ name, lat: PICK.lat, lon: PICK.lon, r_nm: +$("pr").value / 1.15078 }]) }, "Tracking " + name)
+    .then(() => { PICK = null; $("psel").style.display = "none"; paintMap(); });
+};
+$("pvisit").onclick = () => { if (PICK) goPlace([PICK.name.slice(0, 24), PICK.lat, PICK.lon]); };
+$("phome").onclick = async () => {
+  if (!PICK) return;
+  if (!confirm(`Make ${PICK.name} home? The board will watch the sky there from now on.`)) return;
+  await send({ home: { lat: PICK.lat, lon: PICK.lon, place: PICK.name.slice(0, 40) } }, "Home is now " + PICK.name.slice(0, 24));
+};
+// home never set = still the factory default (Heathrow). Older boards set by hand have no postcode_done, so go by the numbers.
+const homeUnset = () => S.home_set === false;
+// "Use my location": phone GPS where the browser allows it (only on https pages or localhost), otherwise the
+// locate_url helper page (https, sends the phone back here with #here=lat,lon), otherwise the board's internet address.
+async function locateMe() {
+  if (window.isSecureContext && navigator.geolocation) {
+    try {
+      const p = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 15000 }));
+      return { lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), place: "My location" };
+    } catch (e) { if (e && e.code === 1) toast("Location is switched off for this page"); }
+  }
+  const LOC = S.locate_url === undefined ? "https://skyboard-hub.vercel.app/locate" : S.locate_url;   // older configs lack the key
+  if (LOC) { location.href = LOC + "?back=" + encodeURIComponent(location.href.split("#")[0]); return null; }
+  try { const r = await (await fetch(base(targets()[0]) + "/api/iplocate", { cache: "no-store" })).json(); return r.ok ? r : null; }
+  catch (e) { return null; }
+}
+async function useMyLocation(after) {
+  toast("Finding you…");
+  const r = await locateMe(); if (!r) return toast("Couldn't find your location - search for your postcode instead");
+  await send({ home: { lat: r.lat, lon: r.lon, place: r.place } }, r.approx ? "Home set near " + r.place : "Home set to your location");
+  if (after) after(r);
+}
+// back from the locate_url helper page with the phone's GPS position
+(function () {
+  const m = /^#here=(-?[\d.]+),(-?[\d.]+)/.exec(location.hash); if (!m) return;
+  history.replaceState(null, "", location.pathname + location.search);
+  window.HERE_FIX = { lat: +(+m[1]).toFixed(4), lon: +(+m[2]).toFixed(4), place: "My location" };
+})();
+$("pq").addEventListener("keydown", e => { if (e.key === "Enter") findPlace(); });
+function paintAreas() {
+  const ar = S.areas || [];
+  $("arean").textContent = "(" + ar.length + ")";
+  $("arealist").innerHTML = ar.length ? ar.map((a, i) => `<div class="item" style="border-left-color:${AREA_COL[i % 3]}"><div class="meta"><small>Area ${i + 1}</small><b>${esc(a.name)}</b>
+    <span>${miles(a.r_nm)} mile radius</span></div><button class="vbtn${S.view && S.view.name === a.name ? " on" : ""}" data-v="${i}">${S.view && S.view.name === a.name ? "Visiting" : "Visit"}</button><button class="ibtn" data-z="${i}" title="Show on map">⌖</button><button class="ibtn del" data-i="${i}">✕</button></div>`).join("")
+    : `<div class="sub" style="margin:0">None yet - find a place above.</div>`;
+  $("arealist").querySelectorAll(".del").forEach(b => b.onclick = () => send({ areas: ar.filter((_, i) => i !== +b.dataset.i) }, "Area removed"));
+  $("arealist").querySelectorAll("[data-v]").forEach(b => b.onclick = () => { const a = ar[+b.dataset.v];
+    if (S.view && S.view.name === a.name) return goPlace(null);
+    goPlace([a.name, a.lat, a.lon]); });
+  $("arealist").querySelectorAll("[data-z]").forEach(b => b.onclick = () => { const a = ar[+b.dataset.z]; if (MAP) { scrollTo(0, 0); MAP.flyTo({ center: [a.lon, a.lat], zoom: 9 }); } });
+  $("hr").value = S.radius_nm || 25; $("hrv").textContent = miles($("hr").value) + " miles";
+  paintMap();
+}
+
+// ---- plane search (every identifier)
+let SRES = [];
+async function searchPlanes() {
+  const q = $("tq").value.trim(); if (!q) return toast("Type something to search");
+  $("tmsg").textContent = "Searching for " + q.toUpperCase() + "…"; $("sres").innerHTML = "";
+  try {
+    const r = await (await fetch(base(targets()[0]) + "/api/search?q=" + encodeURIComponent(q), { cache: "no-store" })).json();
+    SRES = r.results || [];
+    if (!r.ok) { $("tmsg").textContent = r.error; return; }
+    $("tmsg").textContent = SRES.length ? SRES.length + " in the air now - tap + to track" :
+      "Nothing in the air matching " + q.toUpperCase() + ". Add it anyway and it'll appear when it takes off.";
+    $("sres").innerHTML = SRES.map((x, i) => `<div class="res"><div class="k">${ic("plane")}</div><div class="t">
+      <b>${esc(x.callsign || x.reg || x.hex.toUpperCase())} <span style="color:var(--mut);font-weight:500">${esc(x.type)}</span></b>
+      <small><span class="tag">${esc(x.match)}</span>${esc([x.reg, x.hex.toUpperCase(), x.from && x.to ? x.from + "→" + x.to : "",
+        miles(x.dist_nm).toLocaleString() + " mi", (x.alt_ft || 0).toLocaleString() + " ft"].filter(Boolean).join(" · "))}</small></div>
+      <button class="ibtn" data-fo="${i}" title="Follow on the ceiling">⌖</button><button class="ibtn on" data-tr="${i}" title="Track">+</button></div>`).join("")
+      + (SRES.length ? "" : `<button class="btn" style="margin-top:8px" onclick="addTracked()">Track ${esc(q.toUpperCase())} anyway</button>`);
+    const ident = x => x.callsign || x.reg || x.hex;
+    $("sres").querySelectorAll("[data-tr]").forEach(b => b.onclick = () => { $("tq").value = ident(SRES[+b.dataset.tr]); addTracked(); });
+    $("sres").querySelectorAll("[data-fo]").forEach(b => b.onclick = () => { $("fq").value = SRES[+b.dataset.fo].hex; follow(); });
+  } catch (e) { $("tmsg").textContent = "Can't search right now"; }
+}
+
+// ---- tracked flights
+let TRK = { tracked: [], history: [] };
+async function loadTracking() {
+  try { TRK = await (await fetch(base(targets()[0]) + "/api/tracking", { cache: "no-store" })).json(); } catch (e) { return; }
+  paintTracking();
+}
+function paintTracking() {
+  const t = TRK.tracked || [];
+  $("trkcount").textContent = t.length ? t.length + "/5" : "";
+  $("trklist").innerHTML = t.map((f, i) => {
+    const route = f.from && f.to ? `${f.from} → ${f.to} · ` : "";
+    const live = f.live ? `${miles(f.live.dist_nm).toLocaleString()} mi away · ${f.live.alt_ft.toLocaleString()} ft` : f.status;
+    const fol = S.follow && S.follow.hex === f.hex;
+    return `<div class="item"><div class="meta"><small>✈ Flight ${i + 1}</small><b>${esc(f.callsign)}</b>
+      <span>${f.auto_remove ? "Will auto-remove" : "Stays on display"} · ${esc(route)}${esc(live)}</span></div>
+      <button class="ibtn${fol ? " on" : ""}" data-f="${esc(f.q)}" title="Follow on the ceiling">⌖</button>
+      <button class="ibtn" data-a="${i}" title="Auto-remove after landing">${f.auto_remove ? "↺" : "∞"}</button>
+      <button class="ibtn del" data-d="${i}">✕</button></div>`;
+  }).join("");
+  const cfgList = () => t.map(f => ({ q: f.q, auto_remove: f.auto_remove }));
+  $("trklist").querySelectorAll("[data-d]").forEach(b => b.onclick = () =>
+    send({ tracked: cfgList().filter((_, i) => i !== +b.dataset.d) }, "Removed").then(loadTracking));
+  $("trklist").querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+    const l = cfgList(); l[+b.dataset.a].auto_remove = !l[+b.dataset.a].auto_remove;
+    send({ tracked: l }, l[+b.dataset.a].auto_remove ? "Will auto-remove" : "Stays on display").then(loadTracking);
+  });
+  $("trklist").querySelectorAll("[data-f]").forEach(b => b.onclick = () => {
+    if (b.classList.contains("on")) return follow(true);
+    $("fq").value = b.dataset.f; follow();
+  });
+  $("tq").parentElement.style.display = t.length >= 5 ? "none" : "grid";
+  const h = TRK.history || [];
+  $("histn").textContent = "(" + h.length + ")";
+  $("histlist").innerHTML = h.length ? h.map(x => `<div class="trow"><label>${esc(x.callsign)}<small>${x.from && x.to ? esc(x.from + " → " + x.to) + " · " : ""}landed ${new Date(x.ended * 1000).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</small></label>
+    <button class="ibtn" data-r="${esc(x.q)}" title="Track again">+</button></div>`).join("") : `<div class="sub" style="margin:0">Flights you track show up here once they land.</div>`;
+  $("histlist").querySelectorAll("[data-r]").forEach(b => b.onclick = () => { $("tq").value = b.dataset.r; addTracked(); });
+}
+async function addTracked() {
+  const q = $("tq").value.trim().toUpperCase();
+  if (!q) return toast("Type a flight number");
+  const t = (TRK.tracked || []).map(f => ({ q: f.q, auto_remove: f.auto_remove }));
+  if (t.length >= 5) return toast("5 flights max");
+  $("tq").value = ""; $("sres").innerHTML = ""; $("tmsg").textContent = "Looking for " + q + "…";
+  await send({ tracked: t.concat([{ q, auto_remove: true }]) }, "Tracking " + q);
+  setTimeout(async () => { await loadTracking(); const f = (TRK.tracked || []).find(x => x.q === q.replace(/[^A-Z0-9-]/g, ""));
+    $("tmsg").textContent = f ? (f.live ? f.callsign + " found - it's on the board" : "Not in the air yet - it'll appear when it takes off") : ""; }, 11000);
+  loadTracking();
+}
+
+function rename() { const n = $("uname").value.trim(); if (n) send({ unit_name: n }, "Renamed").then(loadUnits); }
+// Back home: ends following a flight and any visit, on every selected screen
+async function goHome() {
+  if (S.follow) await follow(true);
+  await send({ view: null }, "Home");
+  loadSettings(); if (typeof loadTracking === "function") loadTracking();
+}
+function goPlace(p) {
+  send({ view: p ? { lat: p[1], lon: p[2], name: p[0] } : null }, p ? "Flying to " + p[0] : "Home");
+}
+async function follow(stop) {
+  const q = stop ? "" : $("fq").value.trim();
+  if (!stop && !q) return toast("Type a flight number");
+  $("fmsg").textContent = stop ? "Stopping…" : "Searching for " + q.toUpperCase() + "…";
+  let msg = "";
+  for (const u of targets()) {
+    try {
+      const r = await (await fetch(base(u) + "/api/follow", { method: "POST", headers: { "Content-Type": "application/json" },
+                                                         body: JSON.stringify({ query: q }) })).json();
+      msg = r.ok ? (r.following ? "Following " + (r.following.callsign || q.toUpperCase()) : "Stopped following") : r.error;
+    } catch (e) { msg = "Screen not reachable"; }
+  }
+  $("fmsg").textContent = msg;
+  setTimeout(() => { loadSettings(); loadTracking(); }, 800);
+}
+function goCustom() {
+  const m = $("coords").value.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+  if (!m) return toast("Type it like 41.90, 12.49");
+  goPlace(["Custom", +m[1], +m[2]]);
+}
+
+function toast(msg) {
+  const t = $("toast"); t.textContent = msg + " ✓"; t.classList.add("show");
+  clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("show"), 1400);
+}
+async function send(ch, msg = "Sent") {
+  const ts = targets(); let ok = 0, last = null, locked = false;
+  await Promise.all(ts.map(async (u, i) => {
+    try {
+      const r = await (await fetch(base(u) + "/api/settings", { method: "POST", body: JSON.stringify(ch) })).json();
+      if (r.ok) { ok++; if (i === 0) last = r.settings; }
+      else if (r.locked) locked = true;
+    } catch (e) {}
+  }));
+  if (last) { S = Object.assign(S, last); paint(); }
+  if (ok === ts.length && msg === null) return;   // quiet save (wizard taps - the board itself shows the change)
+  toast(ok === ts.length ? msg : ok ? `${msg} (${ok}/${ts.length} screens)` : locked ? (PROFILE === "kids" ? "It's bedtime - ask a grown-up" : "Locked") : "Can't reach that screen");
+}
+function later(key, ch, msg) { clearTimeout(deb[key]); deb[key] = setTimeout(() => send(ch, msg), 350); }
+
+function pick(group, key) {
+  $(group).querySelectorAll(".opt").forEach(o => o.onclick = () => send({ [key]: o.dataset.v }, o.textContent.trim()));
+}
+function slider(id, label, fmt, toVal, key, msg) {
+  $(id).oninput = e => { $(label).textContent = fmt(+e.target.value); later(key, { [key]: toVal(+e.target.value) }, msg); };
+}
+const miles = nm => Math.round(nm * 1.15078);
+const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+const mins = t => { const [h, m] = String(t || "19:30").split(":").map(Number); return h * 60 + (m || 0); };
+const offText = v => v ? (v >= 60 ? Math.floor(v / 60) + " h" + (v % 60 ? " " + (v % 60) + " min" : "") : v + " min") +
+  " after bedtime (" + hhmm(mins(S.night_start) + v) + ")" : "Never - just dim";
+let KC = 0;                                   // keystone corner being adjusted
+async function postAll(path, body) {
+  const out = [];
+  for (const u of targets()) {
+    try {
+      const r = await (await fetch(base(u) + path, { method: "POST", headers: { "Content-Type": "application/json" },
+                                                     body: JSON.stringify(body || {}) })).json();
+      out.push(Object.assign({ name: u.name || "Screen" }, r));
+    } catch (e) { out.push({ name: u.name || "Screen", ok: false, error: "not reachable" }); }
+  }
+  return out;
+}
+async function tv(power) {
+  const r = await postAll("/api/tv", { power });
+  $("tvmsg").textContent = r.map(x => x.ok ? `${x.name}: ${power}${x.via ? " (infrared)" : ""}` : `${x.name}: ${x.error || "no TV answered"}`).join(" · ");
+}
+async function irState() {
+  try {
+    const d = await (await fetch(base(targets()[0]) + "/api/ir", { cache: "no-store" })).json();
+    const has = n => (d.learned || []).includes(n) ? "✓" : "not yet";
+    $("irstate").textContent = !d.tool ? "IR tools missing - re-run install.sh"
+      : !(d.can_send && d.can_receive) ? "No IR board found - fit it, run install.sh, then restart the Pi"
+      : `IR board ready · power button: ${has("power")} · OK button: ${has("ok")}`;
+  } catch (e) { $("irstate").textContent = "Couldn't reach the board"; }
+}
+async function irLearn(name) {
+  $("irstate").textContent = `Point the projector remote at the IR board and press ${name === "ok" ? "OK" : "power"} now…`;
+  const r = (await postAll("/api/ir/learn", { name }))[0] || {};
+  toast(r.ok ? `Learned the ${name === "ok" ? "OK" : "power"} button` : (r.error || "Didn't catch it"));
+  irState();
+}
+async function loadScreens() {
+  try {
+    const d = await (await fetch(base(targets()[0]) + "/api/screens", { cache: "no-store" })).json();
+    if (d.ip) {
+      const url = `http://${d.ip}:${d.port || 8090}/ceiling.html`;
+      $("ceilurl").innerHTML = `${url}<br><span style="color:var(--mut)">or http://${d.host || "skyboard"}.local:${d.port || 8090}/ceiling.html</span>`;
+      $("ceilcopy").onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => toast("Address copied"), () => toast(url)); };
+      $("ceilopen").onclick = () => window.open(url, "_blank");
+    }
+    const outs = (d.screens || []).map(o => typeof o === "string" ? o : o.name).filter(Boolean);
+    if (!outs.length) { $("scrlist").innerHTML = `<div class="sub" style="margin:0">No screens reported yet - they show up once the display has started.</div>`; return; }
+    const role = (o, i) => (d.roles || {})[o] || (i === 0 ? "board" : i === 1 ? "ceiling" : "off");
+    $("scrlist").innerHTML = outs.map((o, i) => `<div class="scr"><label>${o.replace("HDMI-A-", "HDMI ").replace("HDMI-", "HDMI ")}<small class="hint">${i === 0 ? "port nearest the power" : "second port"}</small></label>
+      <div class="grid">${["board", "off"].map(r => `<div class="opt${role(o, i) === r ? " on" : ""}" data-o="${o}" data-r="${r}">${r === "board" ? "Board" : r === "ceiling" ? "Ceiling" : "Off"}</div>`).join("")}</div></div>`).join("");
+    $("scrlist").querySelectorAll(".opt").forEach(el => el.onclick = () => {
+      const roles = {}; outs.forEach((o, i) => roles[o] = role(o, i)); roles[el.dataset.o] = el.dataset.r;
+      send({ screen_roles: roles }, "Screens updated").then(() => setTimeout(loadScreens, 600));
+    });
+  } catch (e) {}
+}
+// ---- 1.25 welcome wizard: the first time a new SkyBoard is opened from a phone, walk through the basics.
+// Pictures: static/img/setup/w-*.jpg (Livery Studio scenes.py); a dusk-sky gradient shows until they exist.
+const WZ = { i: 0, home: null, ans: {} };
+const SWATCH = { classic: "s-classic", modern: "s-modern", splitflap: "s-flap", led: "s-led", spotter: "s-spot", rotate: "s-mix",
+  real: "s-real", stars: "s-stars", radar: "s-radar", glow: "s-glow" };
+const SWIN = { splitflap: "<span>B</span><span>A</span><span>1</span><span>1</span>", spotter: "✈" };
+const TIP_IC = {
+  book: '<svg viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>',
+  tune: '<svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>'
+};
+const WZ_STEPS = [
+  { img: "w-welcome", t: "Welcome to SkyBoard", l: "Let's make it yours. It takes about a minute. First, which room is this one in?",
+    html: () => `<input type="text" id="wzname" maxlength="24" placeholder="e.g. Bedroom" value="${esc(WZ.ans.unit_name ?? (S.unit_name && S.unit_name !== "SkyBoard" ? S.unit_name : ""))}">`,
+    save: () => { const n = $("wzname").value.trim(); if (n) { WZ.ans.unit_name = n; return send({ unit_name: n }, "Named " + n); } } },
+  { img: "w-home", t: "Where's home?", l: "Your postcode or town. SkyBoard shows the planes flying over it - it never leaves this board.",
+    html: () => `<div class="find"><input type="text" id="wzq" placeholder="Postcode or town" autocomplete="postal-code" value="${esc(WZ.ans.q || "")}"><button id="wzfind">Find</button></div>
+      <button class="wzloc" id="wzloc"><span data-ic="crosshair"></span> Use my location</button>
+      <div id="wzres"></div><div class="ok" id="wzok"></div>`,
+    after: () => { $("wzfind").onclick = wzFind; $("wzq").onkeydown = e => { if (e.key === "Enter") wzFind(); };
+      $("wzloc").onclick = () => useMyLocation(r => { WZ.home = { name: r.approx ? "Near " + r.place : "Your location", approx: r.approx }; wzShowHome(); });
+      if (WZ.home) wzShowHome(); },
+    need: () => WZ.home || S.home_set ? null : "Tell SkyBoard where home is first - or tap Skip" },
+  { img: "w-who", t: "Who's it for?", l: "This sets what this phone can change. Other phones can have their own setting.",
+    html: () => wzOpts("default_profile", [["kids", "Kids", "Big, simple buttons - nothing to break"], ["teens", "Teens", "Most settings, no grown-up controls"], ["grown", "Grown-ups", "Everything"]]) },
+  { img: "w-look", t: "Pick a look", l: "Tap one and watch the board change. You can switch any time.",
+    html: () => wzOpts("board_style", [["classic", "Classic", "The airport departures board"], ["modern", "Airport", "Clean, bright terminal screens"],
+      ["splitflap", "Flip board", "Clattering split-flap letters"], ["led", "LED", "Glowing dot-matrix sign"],
+      ["rotate", "Random", "A different look every few minutes"]], true) },
+  { img: "w-bedtime", t: "Bedtime", l: "The board dims at bedtime, and kids' phones lock until morning.",
+    html: () => `<div class="times"><div class="row"><label>Bedtime</label><input type="time" id="wzbed" value="${S.night_start || "19:30"}"></div>
+      <div class="row"><label>Morning</label><input type="time" id="wzwake" value="${S.night_end || "07:00"}"></div></div>`,
+    save: () => send({ night_start: $("wzbed").value || "19:30", night_end: $("wzwake").value || "07:00" }, "Bedtime set") },
+  { img: "w-done", t: "You're all set", l: "Look up - your SkyBoard is live. A few things worth knowing:",
+    html: () => `<div class="tips">
+      <div class="tip">${TIP_IC.home}<div><b>Keep it on your home screen</b><span>iPhone: Share → Add to Home Screen. Android: ⋮ → Add to Home screen.</span></div></div>
+      <div class="tip">${TIP_IC.tune}<div><b>Change anything, any time</b><span>Look, area, bedtime and alerts are all on this page.</span></div></div></div>`, last: true },
+];
+function wzOpts(key, list, sw) {
+  return `<div class="list">${list.map(([v, n, s]) => `<div class="ch${(WZ.ans[key] ?? S[key]) === v ? " on" : ""}" data-k="${key}" data-v="${v}">`
+    + (sw ? `<div class="sw ${SWATCH[v]}">${SWIN[v] || ""}</div>` : "")
+    + `<div class="tx"><b>${n}</b><small>${s}</small></div><div class="rd"></div></div>`).join("")}</div>`;
+}
+async function wzFind() {
+  const q = $("wzq").value.trim(); if (!q) return; WZ.ans.q = q;
+  $("wzres").innerHTML = `<div class="msg">Searching…</div>`;
+  try {
+    const r = await (await fetch(base(targets()[0]) + "/api/geocode?q=" + encodeURIComponent(q))).json();
+    const all = r.results || [], air = x => x.kind === "airport" || x.kind === "military";
+    const res = all.filter(x => !air(x)).concat(all.filter(air)).slice(0, 5);
+    $("wzres").innerHTML = res.length ? res.map((x, i) => `<div class="res" data-i="${i}"><div class="k">${KIND_ICON[x.kind] || "⌖"}</div>
+      <div class="t"><b>${esc(x.name)}</b><small>${esc(x.sub || "")}</small></div></div>`).join("")
+      : `<div class="msg">Nothing found - try adding the town</div>`;
+    $("wzres").querySelectorAll(".res").forEach(el => el.onclick = async () => {
+      const x = res[+el.dataset.i]; WZ.home = x; $("wzres").innerHTML = "";
+      await send({ home: { lat: x.lat, lon: x.lon, place: x.name } }, "Home set");
+      wzShowHome();
+    });
+  } catch (e) { $("wzres").innerHTML = `<div class="msg">Can't search right now - check the board is online</div>`; }
+}
+function wzShowHome() {
+  const ok = $("wzok"); ok.style.display = "block";
+  ok.innerHTML = `${esc(WZ.home.name)}<small>${WZ.home.approx ? "Roughly, from your internet connection - search your postcode if it's off. " : ""}Looking for planes…</small>`;
+  setTimeout(async () => {
+    try {
+      const d = await (await fetch(base(targets()[0]) + "/api/sky", { cache: "no-store" })).json();
+      const n = (d.planes || []).length;
+      if ($("wzok")) $("wzok").innerHTML = `${esc(WZ.home.name)}<small>${n ? `${n} plane${n > 1 ? "s" : ""} in the sky nearby right now` : "Quiet skies this second - planes will appear soon"}</small>`;
+    } catch (e) {}
+  }, 2500);
+}
+function wzPaint() {
+  const st = WZ_STEPS[WZ.i], hero = $("wzhero");
+  hero.classList.remove("img"); hero.style.removeProperty("--img");
+  const pic = new Image(); pic.onload = () => { if (WZ_STEPS[WZ.i] === st) { hero.style.setProperty("--img", `url(${pic.src})`); hero.classList.add("img"); } };
+  pic.src = `/img/setup/${st.img}.jpg`;
+  $("wzdots").innerHTML = WZ_STEPS.map((_, i) => `<i class="${i <= WZ.i ? "on" : ""}"></i>`).join("");
+  $("wzbody").innerHTML = `<div class="step">${st.last ? "Done" : `Step ${WZ.i + 1} of ${WZ_STEPS.length - 1}`}</div><h2>${st.t}</h2><p class="l">${st.l}</p>${st.html()}`;
+  $("wzbody").querySelectorAll(".ch[data-k]").forEach(el => el.onclick = () => {
+    const k = el.dataset.k, v = el.dataset.v; WZ.ans[k] = v;
+    el.parentNode.querySelectorAll(".ch").forEach(o => o.classList.toggle("on", o === el));
+    if (k === "default_profile") { setProfile(v); send({ default_profile: v }, null); }
+    else send({ [k]: v }, null);
+  });
+  if (st.after) st.after();
+  $("wzback").style.visibility = WZ.i ? "visible" : "hidden";
+  $("wznext").textContent = st.last ? "Start exploring" : WZ.i === 0 ? "Let's go" : "Continue";
+  $("wzskip").style.visibility = st.last ? "hidden" : "visible";
+  $("wz").scrollTo(0, 0);
+}
+async function wzNext() {
+  const st = WZ_STEPS[WZ.i];
+  const need = st.need && st.need(); if (need) return toast(need);
+  if (st.save) await st.save();
+  if (st.last) return wzClose();
+  WZ.i++; wzPaint();
+}
+async function wzClose() {
+  $("wz").classList.remove("on"); document.body.style.overflow = ""; document.body.classList.remove("wzon");
+  await send({ welcome_done: true }, "Enjoy SkyBoard");
+  if (location.search.includes("welcome")) history.replaceState(null, "", location.pathname);
+  loadUnits(); loadSettings();
+}
+function wzOpen(at) {
+  WZ.i = at || 0; $("wz").classList.add("on"); document.body.style.overflow = "hidden"; document.body.classList.add("wzon"); wzPaint();
+  $("wznext").onclick = wzNext; $("wzback").onclick = () => { if (WZ.i) { WZ.i--; wzPaint(); } };
+  $("wzskip").onclick = () => { if (confirm("Skip setup? You can change everything later.")) wzClose(); };
+}
+let LOGOS_LOADED = false, IR_SEEN = false;
+async function loadLog() {
+  try {
+    const d = await (await fetch(base(targets()[0]) + "/api/logbook", { cache: "no-store" })).json();
+    $("lgToday").textContent = d.today; $("lgWeek").textContent = d.week; $("lgAll").textContent = d.all_time;
+    $("lgAir").textContent = d.airlines; $("lgTypes").textContent = d.types;
+    // re-read the logo list each time, so logos added from Settings (logo packs) show up without reloading the page
+    try { setLogos(await (await fetch(base(targets()[0]) + "/api/config")).json()); LOGOS_LOADED = true; } catch (e) {}
+    KINDS = d.kinds || {};
+    const nice = t => TYPES[t] || t, aname = c => AIRLINES[c] || (d.names || {})[c] || KIND_NAMES[KINDS[c] || KNOWN_KIND[c]] || c;
+    const dd = s => new Date(s + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+    $("lgRecent").innerHTML = (d.recent || []).slice(0, 10).map(x => x.kind === "airline"
+      ? `<div class="res">${logoHTML({ callsign: x.code + "1" }, "sm")}<div class="t"><b>${esc(aname(x.code))}</b><small>New airline · ${esc(x.callsign || x.code)} · ${dd(x.date)}</small></div></div>`
+      : `<div class="res"><div class="k">${ic("plane")}</div><div class="t"><b>${esc(nice(x.code))}</b><small>New aircraft type · ${esc(x.code)} · ${dd(x.date)}</small></div></div>`).join("")
+      || `<div class="sub" style="margin:0">Nothing yet - leave it running!</div>`;
+    const R = d.today_records || {}, fmt = { highest: x => x.alt_ft.toLocaleString() + " ft", fastest: x => Math.round(x.speed_kt * 1.15078) + " mph",
+      closest: x => (x.dist_nm * 1.15078).toFixed(1) + " miles", lowest: x => x.alt_ft.toLocaleString() + " ft" };
+    $("lgRec").innerHTML = [["highest", ic("mountain"), "Highest"], ["fastest", ic("zap"), "Fastest"], ["closest", ic("target"), "Closest"], ["lowest", ic("plane-landing"), "Lowest"]]
+      .filter(([k]) => R[k]).map(([k, ic, l]) => `<div class="res"><div class="k">${ic}</div><div class="t"><b>${l}: ${fmt[k](R[k])}</b><small>${esc(R[k].callsign)}${R[k].type ? " · " + esc(nice(R[k].type)) : ""}</small></div></div>`).join("")
+      || `<div class="sub" style="margin:0">No planes yet today</div>`;
+    $("lgRare").innerHTML = (d.rarest || []).map(x => `<div class="res"><div class="k">${ic("plane")}</div><div class="t"><b>${esc(nice(x.type))}</b><small>${esc(x.type)} · seen ${x.seen === 1 ? "once" : x.seen + " times"}</small></div></div>`).join("")
+      || `<div class="sub" style="margin:0">–</div>`;
+  } catch (e) {}
+}
+function paintKey() {
+  const k = Array.isArray(S.ceiling_corners) && S.ceiling_corners.length === 8 ? S.ceiling_corners : [0, 0, 0, 0, 0, 0, 0, 0];
+  document.querySelectorAll("#corners .opt").forEach(o => o.classList.toggle("on", +o.dataset.c === KC));
+  $("kval").textContent = `in ${k[KC * 2].toFixed(1)}% across, ${k[KC * 2 + 1].toFixed(1)}% down`;
+}
+
+function paint() {
+  const v = S.view;
+  $("here").textContent = S.follow ? (S.follow.label || S.follow.callsign) : v ? v.name : homeUnset() ? "Home not set" : "Home - " + (S.place_name || "Home");
+  $("homewarn").style.display = homeUnset() ? "block" : "none"; $("homebar").style.display = homeUnset() && !$("wz").classList.contains("on") ? "flex" : "none";
+  const LIST = S.military_only ? MIL_PLACES : PLACES;
+  $("placesTitle").textContent = S.military_only ? "Spotting hotspots" : "Visit somewhere";
+  $("places").innerHTML = LIST.map((p, i) => `<div class="place${v && v.name === p[0] ? " on" : ""}${i >= 9 ? " extra" : ""}" data-i="${i}">${p[0]}${p[3] ? `<small>${p[3]}</small>` : ""}</div>`).join("")
+    + `<div class="moreplaces" id="moreplaces">${$("places").classList.contains("all") ? "Fewer places ▴" : "More places ▾"}</div>`;
+  $("places").querySelectorAll(".place").forEach(el => el.onclick = () => goPlace(LIST[+el.dataset.i]));
+  $("moreplaces").onclick = () => { $("places").classList.toggle("all"); paint(); };
+  // only show settings that do something with the current choices
+  const style = S.board_style || "classic", theme = S.ceiling_theme || "glow";
+  $("flapRow").style.display = ["splitflap", "rotate"].includes(style) ? "flex" : "none";
+  $("airRow").style.display = theme === "radar" ? "none" : "flex";
+  $("radRow").style.display = theme === "radar" ? "block" : "none";
+  document.querySelectorAll(".realRow").forEach(r => r.style.display = theme === "real" ? "block" : "none");
+  const LF = S.ceiling_label_fields ?? ["route"];
+  $("lblRow").style.display = S.ceiling_labels === false ? "none" : "block";
+  document.querySelectorAll("#lblf .opt").forEach(o => o.classList.toggle("on", LF.includes(o.dataset.f)));
+  $("trailRow").style.display = theme === "real" ? "none" : "flex";
+  if (theme === "real") $("airRow").style.display = "none";
+  $("trailLabel").textContent = theme === "radar" ? "Echoes (last few positions)" : "Trails";
+  $("fstop").style.display = S.follow ? "block" : "none";
+  const awayTxt = S.follow ? "Following ✈ " + (S.follow.label || S.follow.callsign || "a flight") : v ? "Visiting " + v.name : "";
+  document.querySelectorAll("[data-away]").forEach(el => { el.style.display = awayTxt ? "flex" : "none"; el.querySelector("b").textContent = awayTxt; });
+  $("homebtn").style.display = awayTxt ? "block" : "none";
+  document.querySelectorAll("#board .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.board_style || "classic")));
+  const view = S.board_view || "list";
+  document.querySelectorAll("#view .opt").forEach(o => o.classList.toggle("on", o.dataset.v === view));
+  $("rowsbox").style.display = view === "list" ? "block" : "none";
+  // one-plane mode always shows the nearest plane; the Spotter board takes turns through a list
+  $("secsbox").style.display = style === "spotter" && view === "list" ? "block" : "none";
+  const pics = S.plane_pictures === "photos" ? "photos" : "drawn";   // old "liveries" setting = drawn (liveries are always used now)
+  document.querySelectorAll("#pics .opt").forEach(o => o.classList.toggle("on", o.dataset.v === pics));
+  $("picshint").textContent = pics === "photos" ? "Real photos of each aircraft from planespotters.net, with the photographer's name. Needs internet."
+    : "Drawings of each plane in its airline's own colours - works offline.";
+  $("secs").value = S.led_seconds_per_plane || 8; $("secsv").textContent = $("secs").value + "s";
+  $("ver").textContent = (S.version || "–") + (S.licence && S.licence.ok ? " · " + S.licence.id : S.licence && S.licence.required ? " · unlicensed" : "");
+  $("ver").title = S.licence && !S.licence.ok ? S.licence.reason : "";
+  fetch(base(targets()[0]) + "/api/config", { cache: "no-store" }).then(x => x.json()).then(c => {
+    const n = Object.keys(c.logos || {}).length;
+    $("logocount").textContent = n; $("logohint").textContent = n ? n + " installed" : "add logo images under More";
+    $("livcount").textContent = Object.keys(c.liveries || {}).length;
+    $("livpack").textContent = c.liveries_pack || "not installed";
+  }).catch(() => {});
+  $("rad").value = S.radar_seconds || 10; $("radv").textContent = $("rad").value + "s";
+  $("fov").value = S.sky_fov_deg || 160; $("fovv").textContent = $("fov").value + "°";
+  $("psc").value = S.sky_plane_scale || 7; $("pscv").textContent = $("psc").value + "×";
+  $("maxp").value = S.max_planes || 30; $("maxpv").textContent = $("maxp").value;
+  $("poll").value = S.poll_seconds || 2; $("pollv").textContent = $("poll").value + "s";
+  $("diag").href = base(targets()[0]) + "/api/diag";
+  document.querySelectorAll("#theme .opt, #kTheme .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.ceiling_theme || "glow")));
+  document.querySelectorAll("#kBoard .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.board_style || "classic")));
+  document.querySelectorAll("#kPics .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.plane_pictures === "photos" ? "photos" : "drawn")));
+  document.querySelectorAll("#defprof .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.default_profile || "grown")));
+  if (!PROFILE) setProfile(S.default_profile || "grown");
+  document.querySelectorAll(".tog[data-k]").forEach(t => t.classList.toggle("on", S[t.dataset.k] !== false && (S[t.dataset.k] || !OFF_BY_DEFAULT.includes(t.dataset.k))));
+  $("lookup").classList.toggle("on", (S.ceiling_view || "looking_up") === "looking_up");
+  document.querySelectorAll("#pctl .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.power_control || "cec")));
+  $("irbox").style.display = S.power_control === "ir" ? "block" : "none";
+  if (S.power_control === "ir" && !IR_SEEN) { IR_SEEN = true; irState(); }
+  $("metric").classList.toggle("on", S.units === "metric");
+  $("rows").value = S.max_rows || 10; $("rowsv").textContent = $("rows").value;
+  $("range").value = S.ceiling_radius_nm || 60; $("rv").textContent = miles($("range").value) + " miles";
+  $("turn").value = S.ceiling_rotate_deg || 0; $("tv").textContent = $("turn").value + "°";
+  $("bb").value = Math.round((S.brightness ?? 1) * 100); $("bv").textContent = $("bb").value + "%";
+  $("cb").value = Math.round((S.ceiling_brightness ?? 1) * 100); $("cv").textContent = $("cb").value + "%";
+  $("nb").value = Math.round((S.night_brightness ?? .35) * 100); $("nbv").textContent = $("nb").value + "%";
+  $("nc").value = Math.round((S.ceiling_night_brightness ?? .6) * 100); $("ncv").textContent = $("nc").value + "%";
+  $("ne").value = S.night_end || "07:00";
+  $("bed").value = Math.max(960, Math.min(1425, mins(S.night_start))); $("bedv").textContent = S.night_start || "19:30";
+  $("off").value = S.off_after_min || 0; $("offv").textContent = offText(+$("off").value);
+  $("fit").value = S.board_scale || 100; $("fitv").textContent = $("fit").value + "%";
+  $("wxRow").style.display = S.idle_clock === false ? "none" : "flex";
+  $("chimeRow").style.display = S.alerts === false ? "none" : "flex";
+  $("tvNightRow").style.display = S.tv_control ? "flex" : "none";
+  document.querySelectorAll("#routesrc .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.route_source || "both")));
+  document.querySelectorAll("#kidlock .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.kid_lock || "bedtime")));
+  $("kidstate").textContent = !S.kid_pin_set ? "Set a parent PIN to lock the settings so little hands can't change them."
+    : S.kid_mode ? (S.kid_locked_now ? "🔒 On and locked right now." : "On - locks " + ((S.kid_lock || "bedtime") === "always" ? "all the time" : "at bedtime (" + (S.night_start || "19:30") + ")") + ".")
+    : "PIN set, kid mode is off.";
+  $("kidbar").style.display = S.kid_locked_now && !PIN() ? "block" : "none";
+  paintKey();
+  paintFilters(); paintAreas(); paintTracking(); paintPool();
+  $("hname").textContent = SEL === "all" ? "All screens" : (S.unit_name || "SkyBoard");
+}
+
+async function status() {
+  try {
+    const u = targets()[0];
+    const r = await (await fetch(base(u) + "/api/rev", { cache: "no-store" })).json();
+    $("sub").innerHTML = `<span class="live${r.data_ok === false || r.asleep ? " off" : ""}"></span>` + (SEL === "all" ? `Controlling ${UNITS.length} screens` : r.asleep ? "Asleep" : r.data_ok === false ? "No flight data" : "Live · " + (r.count ?? 0) + " planes nearby");
+    let s = "";
+    if (r.asleep) s = "Screens are asleep";
+    else if (r.sleep_at) s = "Going to sleep in " + Math.max(1, Math.round((r.sleep_at * 1000 - Date.now()) / 60000)) + " min";
+    $("status").textContent = s;
+  } catch (e) { $("sub").innerHTML = `<span class="live off"></span>Can't reach it - on the home Wi-Fi?`; }
+}
+
+const HERO_SUB = { board: "How the board looks", sky: "What the projector shows", where: "Home and the places you watch",
+  filters: "Choose which planes appear", track: "Follow a flight", sleep: "Bedtime, kid mode and the TV", log: "Everything you've spotted", more: "This SkyBoard" };
+function paintHero(t, name) {
+  const h = $("phero"); if (!h) return;
+  $("phname").textContent = name; $("phsub").textContent = HERO_SUB[t] || "";
+  h.classList.remove("img"); h.style.removeProperty("--img");
+  const pic = new Image(); pic.onload = () => { if (localStorage.getItem("sb_tab") === t || h.dataset.t === t) { h.style.setProperty("--img", `url(${pic.src})`); h.classList.add("img"); } };
+  h.dataset.t = t; pic.src = `/img/headers/h-${t}.jpg`;
+}
+// ---- 1.28 updates: show what's on the board and what's new; nothing installs until someone taps Install
+const UPD = { app: null, liv: null };
+async function postOne(path) { return (await fetch(base(targets()[0]) + path, { method: "POST" })).json(); }
+async function checkUpdates(loud) {
+  if (loud) { $("upmsg").textContent = "Checking…"; $("livsync").textContent = "Checking…"; }
+  const [a, l] = await Promise.all([postOne("/api/update/check").catch(e => ({ ok: false, error: "not reachable" })),
+                                    postOne("/api/liveries/check").catch(e => ({ ok: false, error: "not reachable" }))]);
+  UPD.app = a; UPD.liv = l;
+  $("ver").textContent = "v" + (a.current || S.version || "–");
+  $("verlatest").textContent = a.ok ? "v" + a.latest + (a.available ? " - new" : " - up to date") : "can't check";
+  $("upcard").classList.toggle("on", !!(a.ok && a.available));
+  if (a.ok && a.available) $("upcardt").textContent = `Version ${a.latest} is ready`;
+  $("upmsg").textContent = a.ok ? "SkyBoard never updates by itself - you choose when." : "Couldn't check: " + a.error;
+  const n = l.ok ? (l.new_count ?? (l.available ? null : 0)) : 0;
+  $("livcard").classList.toggle("on", !!(l.ok && l.available));
+  if (l.ok && l.available) {
+    $("livcardt").textContent = n ? `${n} new livery picture${n > 1 ? "s" : ""}` : "New livery pack " + l.latest;
+    const sec = (l.new || []).filter(x => x.secret).length;
+    $("livcards").textContent = (sec ? `including ${sec} secret special${sec > 1 ? "s" : ""} · ` : "") + (l.size_mb ? l.size_mb + " MB download" : "pack " + l.latest);
+  }
+  $("livsync").textContent = "Check for new liveries";
+  if (loud && !(a.ok && a.available) && !(l.ok && l.available)) toast(a.ok || l.ok ? "Everything's up to date" : "Couldn't check - is the board online?");
+}
+function showNotes(kind) {
+  const u = UPD[kind]; if (!u || !u.ok) return;
+  $("nkind").textContent = kind === "app" ? "WHAT'S NEW" : "NEW LIVERIES";
+  $("ntitle").textContent = kind === "app" ? "SkyBoard " + u.latest : (u.new_count ? u.new_count + " new pictures" : "Livery pack " + u.latest);
+  $("nsub").textContent = kind === "app" ? `You have ${u.current}${u.date ? " · released " + u.date : ""}` : (u.current ? "You have pack " + u.current : "No pack installed yet");
+  const items = kind === "app" ? (u.notes || []).map(t => ({ name: t })) : ((u.new || []).length ? u.new : (u.notes || []).map(t => ({ name: t })));
+  $("nlist").innerHTML = items.length ? items.map(x => `<li class="${x.secret ? "sec" : ""}">${x.secret ? ic("sparkles") : ic("circle-check")}<span>${esc(x.name)}${x.tier ? ` <em class="t-${esc(x.tier)}">${esc(x.tier)}</em>` : ""}</span></li>`).join("")
+    : `<li>${ic("info")}<span>No notes for this one.</span></li>`;
+  $("ngo").textContent = kind === "app" ? "Install " + u.latest : "Download";
+  $("ngo").onclick = () => { $("notes").classList.remove("on"); kind === "app" ? installUpdate() : getLiveries(); };
+  $("notes").classList.add("on");
+}
+async function installUpdate() {
+  const u = UPD.app; if (!u || !u.available) return;
+  if (!confirm(`Install SkyBoard ${u.latest} on ${SEL === "all" ? "every screen" : "this screen"}? The screen restarts for a few seconds.`)) return;
+  $("upmsg").textContent = "Installing…"; $("upinstall").disabled = true;
+  const done = await postAll("/api/update/online");
+  $("upmsg").textContent = done.map(x => x.name + (x.ok ? " → v" + x.version : ": " + x.error)).join(" · ");
+  $("upinstall").disabled = false; setTimeout(() => { loadSettings(); checkUpdates(); }, 8000);
+}
+async function getLiveries() {
+  $("livget").disabled = true; $("livsync").textContent = "Downloading…";
+  const done = await postAll("/api/liveries/sync");
+  toast(done.map(x => x.ok ? (x.off ? "Livery pack switched off" : `${x.total} livery pictures`) : x.error).join(" · "));
+  $("livget").disabled = false; loadSettings(); checkUpdates();
+}
+function showTab(t) {
+  document.querySelectorAll(".tab").forEach(el => el.classList.toggle("on", el.dataset.tab === t));
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  const b = document.querySelector(`#tabs button[data-t="${t}"]`) || document.querySelector("#tabs button");
+  $("secname").textContent = b.childNodes[1].textContent; $("secic").innerHTML = ic(b.querySelector(".ic").dataset.ic);
+  toggleSheet(false); paintHero(t, b.childNodes[1].textContent); if (t === "more") checkUpdates();
+  if (t === "track") loadTracking();
+  if (t === "where") setTimeout(initMap, 50);
+  try { localStorage.setItem("sb_tab", t); } catch (e) {}
+  scrollTo(0, 0);
+}
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => showTab(b.dataset.t));
+let firstTab = "board"; try { firstTab = localStorage.getItem("sb_tab") || "board"; } catch (e) {}
+showTab(firstTab);
+
+(async () => {
+  if (PROFILE) setProfile(PROFILE);
+  await loadUnits(); await loadSettings();
+  if (window.HERE_FIX) { const r = window.HERE_FIX; await send({ home: { lat: r.lat, lon: r.lon, place: r.place } }, "Home set to your location");
+    WZ.home = { name: "Your location" }; }
+  if (PROFILE !== "kids" && (S.welcome_done === false || /[?&]welcome=1/.test(location.search) || homeUnset()))
+    wzOpen(S.welcome_done === false || /[?&]welcome=1/.test(location.search) ? (window.HERE_FIX ? 1 : 0) : 1);
+  setInterval(status, 5000); setInterval(loadUnits, 20000);
+  pick("pctl", "power_control");
+  pick("board", "board_style"); pick("theme", "ceiling_theme");
+  pick("kBoard", "board_style"); pick("kTheme", "ceiling_theme"); pick("kPics", "plane_pictures"); pick("defprof", "default_profile");
+  document.querySelectorAll(".pf").forEach(b => b.onclick = () => chooseProfile(b.dataset.p)); pick("view", "board_view"); pick("pics", "plane_pictures");
+  slider("hr", "hrv", v => miles(v) + " miles", v => v, "radius_nm", "Area set");
+  setInterval(() => { if (document.querySelector('.tab.on[data-tab="track"]')) loadTracking(); }, 10000);
+  ["tq", "alq"].forEach(id => $(id).addEventListener("keydown", e => { if (e.key === "Enter") id === "tq" ? searchPlanes() : addAirline(); }));
+  slider("rad", "radv", v => v + "s", v => v, "radar_seconds", "Radar speed");
+  slider("fov", "fovv", v => v + "°", v => v, "sky_fov_deg", "How much sky");
+  slider("psc", "pscv", v => v + "×", v => v, "sky_plane_scale", "Plane size");
+  slider("maxp", "maxpv", v => v, v => v, "max_planes", "Planes");
+  slider("poll", "pollv", v => v + "s", v => v, "poll_seconds", "Update rate");
+  slider("secs", "secsv", v => v + "s", v => v, "led_seconds_per_plane", "Timing");
+  $("upbtn").onclick = () => $("upfile").click();
+  $("upfile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const list = targets(), done = [];
+    for (const u of list) { try { START_VER[u.id || "self"] = (await (await fetch(base(u) + "/api/version", { cache: "no-store" })).json()).version; } catch (e) {} }
+    $("upbtn").textContent = "Installing…"; $("upbtn").disabled = true;
+    for (const u of list) {
+      try {
+        const r = await (await fetch(base(u) + "/api/update", { method: "POST", headers: { "Content-Type": "application/zip" }, body: f })).json();
+        done.push((u.name || "Screen") + (r.ok ? " → v" + r.version : ": " + r.error));
+      } catch (err) {
+        // the connection can drop while the SkyBoard restarts with the new version - check before calling it a failure
+        let now = "";
+        for (let i = 0; i < 20 && !now; i++) {
+          await new Promise(r => setTimeout(r, 3000));
+          try { const v = await (await fetch(base(u) + "/api/version", { cache: "no-store" })).json(); if (v.version && v.version !== START_VER[u.id || "self"]) now = v.version; } catch (e2) {}
+        }
+        done.push((u.name || "Screen") + (now ? " → v" + now : ": the upload didn't get through (" + (f.size >> 20) + " MB file) - try again, and check it's the skyboard-x.y.z.zip"));
+      }
+    }
+    $("upbtn").textContent = "Install update (.zip)"; $("upbtn").disabled = false; e.target.value = "";
+    alert(done.join("\n") + "\n\nScreens reload by themselves in a few seconds.");
+    setTimeout(loadSettings, 5000);
+  };
+  $("logodl").onclick = async () => {
+    if (!confirm("Download about 880 airline logos for personal use? It takes a minute.")) return;
+    const done = [];
+    $("logodl").textContent = "Downloading…"; $("logodl").disabled = true;
+    for (const u of targets()) {
+      try {
+        const r = await (await fetch(base(u) + "/api/logos/download", { method: "POST" })).json();
+        done.push((u.name || "Screen") + (r.ok ? `: ${r.total} logos` : ": " + r.error));
+      } catch (err) { done.push((u.name || "Screen") + ": not reachable"); }
+    }
+    $("logodl").textContent = "Download free logo pack (personal use)"; $("logodl").disabled = false;
+    alert(done.join("\n")); loadSettings();
+  };
+  $("logoxl").onclick = async () => {
+    if (!confirm("Download the bigger logo pack (about 90 MB) to fill in airlines with no logo? Personal use only. It can take a few minutes.")) return;
+    const done = [], label = $("logoxl").textContent;
+    $("logoxl").textContent = "Downloading… (a few minutes)"; $("logoxl").disabled = true;
+    for (const u of targets()) {
+      try {
+        const r = await (await fetch(base(u) + "/api/logos/extra", { method: "POST" })).json();
+        done.push((u.name || "Screen") + (r.ok ? `: ${r.added} added, ${r.total} logos in all` : ": " + r.error));
+      } catch (err) { done.push((u.name || "Screen") + ": not reachable"); }
+    }
+    $("logoxl").textContent = label; $("logoxl").disabled = false;
+    alert(done.join("\n")); loadSettings();
+  };
+  $("logobtn").onclick = () => $("logofile").click();
+  $("logofile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const done = [];
+    $("logobtn").textContent = "Adding…"; $("logobtn").disabled = true;
+    for (const u of targets()) {
+      try {
+        const r = await (await fetch(base(u) + "/api/logos", { method: "POST", headers: { "Content-Type": "application/zip" }, body: f })).json();
+        done.push((u.name || "Screen") + (r.ok ? `: ${r.added} logos added (${r.total} total)` : ": " + r.error));
+      } catch (err) { done.push((u.name || "Screen") + ": not reachable"); }
+    }
+    $("logobtn").textContent = "Add logo pack (.zip)"; $("logobtn").disabled = false; e.target.value = "";
+    alert(done.join("\n")); loadSettings();
+  };
+  $("livsync").onclick = () => checkUpdates(true);
+  $("livbtn").onclick = () => $("livfile").click();
+  $("livfile").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const done = [];
+    $("livbtn").textContent = "Adding…"; $("livbtn").disabled = true;
+    for (const u of targets()) {
+      try {
+        const r = await (await fetch(base(u) + "/api/liveries", { method: "POST", headers: { "Content-Type": "application/zip" }, body: f })).json();
+        done.push((u.name || "Screen") + (r.ok ? `: ${r.added} pictures added (${r.total} total)` : ": " + r.error));
+      } catch (err) { done.push((u.name || "Screen") + ": not reachable"); }
+    }
+    $("livbtn").textContent = "Add livery pictures (.zip)"; $("livbtn").disabled = false; e.target.value = "";
+    alert(done.join("\n")); loadSettings();
+  };
+  $("reboot").onclick = async () => {
+    if (!confirm("Restart " + (SEL === "all" ? "all screens" : "this screen") + "? It takes about a minute.")) return;
+    for (const u of targets()) { try { await fetch(base(u) + "/api/reboot", { method: "POST" }); } catch (e) {} }
+    toast("Restarting");
+  };
+  document.querySelectorAll(".tog[data-k]").forEach(t => t.onclick = () => send({ [t.dataset.k]: !t.classList.contains("on") }, "Saved"));
+  $("lookup").onclick = () => send({ ceiling_view: $("lookup").classList.contains("on") ? "map" : "looking_up" }, "Saved");
+  $("metric").onclick = () => send({ units: $("metric").classList.contains("on") ? "uk" : "metric" }, "Saved");
+  slider("rows", "rowsv", v => v, v => v, "max_rows", "Board rows");
+  slider("range", "rv", v => miles(v) + " miles", v => v, "ceiling_radius_nm", "Map range");
+  slider("turn", "tv", v => v + "°", v => v, "ceiling_rotate_deg", "Map turned");
+  slider("bb", "bv", v => v + "%", v => v / 100, "brightness", "Board brightness");
+  slider("cb", "cv", v => v + "%", v => v / 100, "ceiling_brightness", "Ceiling brightness");
+  slider("nb", "nbv", v => v + "%", v => v / 100, "night_brightness", "Night board");
+  slider("nc", "ncv", v => v + "%", v => v / 100, "ceiling_night_brightness", "Night ceiling");
+  $("bed").oninput = e => { S.night_start = hhmm(+e.target.value); $("bedv").textContent = S.night_start;
+    $("offv").textContent = offText(+$("off").value); later("bed", { night_start: S.night_start }, "Bedtime " + S.night_start); };
+  $("off").oninput = e => { $("offv").textContent = offText(+e.target.value); later("off", { off_after_min: +e.target.value }, "Sleep timer set"); };
+  slider("fit", "fitv", v => v + "%", v => v, "board_scale", "Fitted");
+  pick("routesrc", "route_source");
+  $("kidlock").querySelectorAll(".opt").forEach(o => o.onclick = async () => {
+    const r = await postAll("/api/kidmode", { lock: o.dataset.v }); toast(r.every(x => x.ok) ? "Saved" : r[0].error || "Not saved"); loadSettings(); });
+  $("kidset").onclick = async () => {
+    const p = $("kidpin").value.trim();
+    if (!/^\d{4,8}$/.test(p)) return alert("The PIN needs to be 4 to 8 numbers.");
+    const r = await postAll("/api/kidmode", { new_pin: p });
+    if (r.every(x => x.ok)) { try { sessionStorage.setItem("sb_pin", p); } catch (e) {} $("kidpin").value = ""; toast("PIN set"); }
+    else alert(r.map(x => x.name + ": " + (x.error || "not saved")).join("\n"));
+    loadSettings();
+  };
+  $("kidon").onclick = async () => {
+    const r = await postAll("/api/kidmode", { enable: true });
+    if (r.every(x => x.ok)) { try { sessionStorage.removeItem("sb_pin"); } catch (e) {} toast("Kid mode on"); }
+    else alert(r.map(x => x.name + ": " + (x.error || "not saved")).join("\n"));
+    loadSettings();
+  };
+  $("kidoff").onclick = async () => { const r = await postAll("/api/kidmode", { enable: false }); toast(r.every(x => x.ok) ? "Kid mode off" : "Not changed"); loadSettings(); };
+  // keystone: arrows move the picked corner; the numbers are how far each corner is pulled in
+  $("corners").querySelectorAll(".opt").forEach(o => o.onclick = () => { KC = +o.dataset.c; paintKey(); });
+  document.querySelectorAll(".pad [data-d]").forEach(b => b.onclick = () => {
+    const [dx, dy] = b.dataset.d.split(",").map(Number);
+    const k = (Array.isArray(S.ceiling_corners) && S.ceiling_corners.length === 8 ? S.ceiling_corners : [0, 0, 0, 0, 0, 0, 0, 0]).slice();
+    const left = KC === 0 || KC === 3, top = KC === 0 || KC === 1, c = v => Math.max(0, Math.min(30, Math.round(v * 2) / 2));
+    k[KC * 2] = c(k[KC * 2] + (left ? dx : -dx) * 0.5);
+    k[KC * 2 + 1] = c(k[KC * 2 + 1] + (top ? dy : -dy) * 0.5);
+    S.ceiling_corners = k; paintKey(); later("key", { ceiling_corners: k }, "Corner moved");
+  });
+  $("kreset").onclick = () => { S.ceiling_corners = [0, 0, 0, 0, 0, 0, 0, 0]; paintKey(); send({ ceiling_corners: S.ceiling_corners }, "Keystone reset"); };
+  $("scrrestart").onclick = async () => { await postAll("/api/screens/restart"); toast("Restarting screens"); };
+  $("upcheck").onclick = () => checkUpdates(true);
+  document.querySelectorAll("#lblf .opt").forEach(o => o.onclick = () => {
+    const cur = S.ceiling_label_fields ?? ["route"], f = o.dataset.f;
+    const next = cur.includes(f) ? cur.filter(x => x !== f) : cur.concat(f);
+    S.ceiling_label_fields = next; paint(); send({ ceiling_label_fields: next }, "Ceiling labels updated");
+  });
+  $("upnotes").onclick = () => showNotes("app");
+  $("upinstall").onclick = () => installUpdate();
+  $("livnotes").onclick = () => showNotes("liv");
+  $("livget").onclick = () => getLiveries();
+  $("wifireset").onclick = async () => {
+    if (!confirm("Forget the Wi-Fi and restart into setup mode?\n\nYou'll need to join “SkyBoard-Setup” on your phone to set the new Wi-Fi.")) return;
+    await postAll("/api/wifi/reset"); toast("Restarting into setup");
+  };
+  $("freset").onclick = async () => {
+    if (!confirm("Factory reset " + (SEL === "all" ? "ALL screens" : "this screen") + "? Every setting, the logbook and the kid PIN are wiped.")) return;
+    const keep = confirm("Keep the Wi-Fi so it comes straight back online?\n\nOK = keep Wi-Fi · Cancel = forget it too");
+    if (!confirm("Last chance - really reset?")) return;
+    await postAll("/api/factory-reset", { keep_wifi: keep }); toast("Resetting");
+  };
+  loadScreens(); loadLog(); setInterval(loadLog, 30000);
+  // the button flips to "Take it off" while the book is up on the board (it shows for 90 s)
+  const bookUp = () => S.book_until && S.book_until * 1000 > Date.now();
+  const bookBtn = () => { $("lgShow").textContent = bookUp() ? "Take it off the board" : "Show on the board";
+    $("kShowT").innerHTML = bookUp() ? "Take my book off the TV<small>back to the planes</small>" : "Show my book on the TV<small>everyone can see it</small>"; };
+  $("kShow").onclick = () => $("lgShow").onclick();
+  $("kBook").onclick = e => { e.preventDefault(); location.href = base(targets()[0]) + "/book?from=remote"; };
+  $("lgShow").onclick = async () => {
+    const on = !bookUp();
+    await send({ show_book: on }, on ? "Showing the book on the board" : "Back to the planes");
+    bookBtn();
+  };
+  setInterval(bookBtn, 2000);
+  $("lgOpen").onclick = e => { e.preventDefault(); open(base(targets()[0]) + "/book", "_blank"); };
+  $("ne").onchange = e => send({ night_end: e.target.value }, "Morning set");
+})();
+</script>
+</body>
+</html>
