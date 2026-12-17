@@ -30,6 +30,8 @@ The free edition updates from here. On the Pi:
 - Area tracking, aircraft filters and flight tracking
 - Sleep timer, bedtime and kid mode
 - Logbook counts and alerts
+- Aerial support: plug a USB plane receiver (RTL-SDR stick + 1090 MHz aerial) into the Pi and SkyBoard uses it
+  by itself - planes straight from the sky, even when the internet is down
 
 ## The full SkyBoard
 The full version adds the ceiling map for a projector (with the real sky above you), the Spotter board, the

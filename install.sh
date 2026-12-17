@@ -37,6 +37,17 @@ PY
   echo "Screen name: $ROOM"
 fi
 
+echo "== Aerial receiver (readsb) - plug in a USB plane receiver any time and SkyBoard uses it by itself"
+if [ "${SKYBOARD_NO_AERIAL:-}" != 1 ] && ! systemctl list-unit-files readsb.service >/dev/null 2>&1; then
+  # wiedehopf's readsb: builds from source (a few minutes), stops the TV-tuner driver grabbing the stick, and runs
+  # as a service that keeps retrying, so a stick plugged in later is picked up without doing anything.
+  if curl -fsSL -o /tmp/readsb-install.sh https://raw.githubusercontent.com/wiedehopf/adsb-scripts/master/readsb-install.sh; then
+    sudo bash /tmp/readsb-install.sh || echo "   (aerial receiver didn't install - SkyBoard works without it; run install.sh again to retry)"
+  else
+    echo "   (couldn't download the aerial receiver - SkyBoard works without it; run install.sh again to retry)"
+  fi
+fi
+
 echo "== Board server service"
 # belt and braces for http://skyboard.local: let normal programs use port 80 even if the service
 # capability below gets lost (e.g. the service file is replaced)

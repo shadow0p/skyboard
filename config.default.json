@@ -47,6 +47,7 @@
   "max_planes": 30,
   "update_url": "",
   "activate_url": "",
+  "aerial": "auto",
   "auto_update": false,
   "kid_mode": false,
   "follow": null,

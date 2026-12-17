@@ -682,6 +682,18 @@
   <div class="addrow" id="fiRow" style="margin-top:8px"><input type="password" id="fikey" placeholder="FlyItalyADSB key (free, by email)"><button class="go" style="min-width:64px" onclick="send({flyitaly_key:$('fikey').value.trim()},'Key saved').then(()=>{$('fikey').value='';loadSettings()})">Save</button></div>
 </section>
 <section>
+  <h2>Aerial</h2>
+  <span class="lead">Plug a USB plane receiver (an RTL-SDR stick with a 1090 MHz aerial) into the SkyBoard and it hears
+    planes straight from the sky - low planes and helicopters too, and it keeps working when the internet is down.
+    Nothing to set up.</span>
+  <div class="row"><label>Status</label><span class="val" id="aerst">Checking…</span></div>
+  <div class="grid three" id="aerial">
+    <div class="opt" data-v="auto">Aerial + internet</div>
+    <div class="opt" data-v="only">Aerial only</div>
+    <div class="opt" data-v="off">Off</div>
+  </div>
+</section>
+<section>
   <h2>Flight routes</h2>
   <div class="grid three" id="routesrc">
     <div class="opt" data-v="adsblol">adsb.lol</div>
@@ -1536,6 +1548,7 @@ function paint() {
   $("chimeRow").style.display = S.alerts === false ? "none" : "flex";
   $("tvNightRow").style.display = S.tv_control ? "flex" : "none";
   document.querySelectorAll("#routesrc .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.route_source || "both")));
+  document.querySelectorAll("#aerial .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.aerial || "auto")));
   document.querySelectorAll("#kidlock .opt").forEach(o => o.classList.toggle("on", o.dataset.v === (S.kid_lock || "bedtime")));
   $("kidstate").textContent = !S.kid_pin_set ? "Set a parent PIN to lock the settings so little hands can't change them."
     : S.kid_mode ? (S.kid_locked_now ? "🔒 On and locked right now." : "On - locks " + ((S.kid_lock || "bedtime") === "always" ? "all the time" : "at bedtime (" + (S.night_start || "19:30") + ")") + ".")
@@ -1773,6 +1786,11 @@ showTab(firstTab);
   $("off").oninput = e => { $("offv").textContent = offText(+e.target.value); later("off", { off_after_min: +e.target.value }, "Sleep timer set"); };
   slider("fit", "fitv", v => v + "%", v => v, "board_scale", "Fitted");
   pick("routesrc", "route_source");
+  pick("aerial", "aerial");
+  const aer = async () => { try { const a = await (await fetch(base(targets()[0]) + "/api/aerial")).json();
+    $("aerst").textContent = a.live ? "Working · " + a.planes + " planes" : a.plugged ? "Plugged in - restart the SkyBoard" : "Not plugged in";
+    $("aerst").title = a.text || ""; } catch (e) {} };
+  aer(); setInterval(aer, 30000);
   $("kidlock").querySelectorAll(".opt").forEach(o => o.onclick = async () => {
     const r = await postAll("/api/kidmode", { lock: o.dataset.v }); toast(r.every(x => x.ok) ? "Saved" : r[0].error || "Not saved"); loadSettings(); });
   $("kidset").onclick = async () => {

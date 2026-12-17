@@ -290,6 +290,81 @@ def fetch_adsblol(cfg):
     return pool_get(cfg, "point", lat=cfg["lat"], lon=cfg["lon"], r=r, km=min(400, int(r * 1.852)))
 
 
+# ---------------------------------------------------------------- aerial (USB plane receiver)
+# Plug and play: install.sh puts readsb on every SkyBoard. Plug in an RTL-SDR stick and its planes are mixed in with
+# the internet feed (fresher positions, low planes and helicopters), and keep coming when the internet is down.
+# config "aerial": auto (default) | off | only (aerial alone - no internet for positions).
+AERIAL_FILES = ["/run/readsb/aircraft.json", "/run/dump1090-fa/aircraft.json", "/run/dump1090/aircraft.json",
+                "/run/adsb-feeder-ultrafeeder/readsb/aircraft.json"]
+AERIAL = {"t": 0, "state": None}
+SDR_IDS = {("0bda", "2838"), ("0bda", "2832"), ("0bda", "2837")}     # RTL2832U sticks (FlightAware, Nooelec, generic)
+
+
+def sdr_plugged():
+    base = "/sys/bus/usb/devices"
+    try:
+        for d in os.listdir(base):
+            try:
+                v = open(os.path.join(base, d, "idVendor")).read().strip()
+                p = open(os.path.join(base, d, "idProduct")).read().strip()
+            except OSError:
+                continue
+            if (v, p) in SDR_IDS:
+                return True
+    except OSError:
+        pass
+    return False
+
+
+def aerial_state(cfg=None):
+    """What the aerial is doing, checked at most every 10 s: plugged in? receiver running? how many planes heard?"""
+    if time.time() - AERIAL["t"] < 10 and AERIAL["state"]:
+        return AERIAL["state"]
+    cfg = cfg or load_config(raw=True)
+    st = {"mode": cfg.get("aerial", "auto"), "plugged": sdr_plugged(), "live": False, "planes": 0, "path": None}
+    paths = ([cfg["local_aircraft_json"]] if cfg.get("local_aircraft_json") else []) + AERIAL_FILES
+    for path in paths:
+        try:
+            if path.startswith("http"):
+                data = http_json(path, timeout=3)
+            else:
+                if not os.path.exists(path) or time.time() - os.path.getmtime(path) > 60:
+                    continue
+                with open(path) as f:
+                    data = json.load(f)
+            if time.time() - float(data.get("now", time.time())) > 60:
+                continue
+            st.update(live=True, path=path, planes=len([a for a in data.get("aircraft", []) if a.get("lat") is not None]))
+            break
+        except Exception:
+            continue
+    if st["live"]:
+        st["text"] = f"Aerial working - hearing {st['planes']} plane" + ("" if st["planes"] == 1 else "s") + " with positions"
+    elif st["plugged"]:
+        st["text"] = "Aerial plugged in, but the receiver isn't running yet - restart the SkyBoard"
+    else:
+        st["text"] = "No aerial plugged in - planes come from the internet"
+    AERIAL.update(t=time.time(), state=st)
+    return st
+
+
+def with_aerial(cfg, fetch):
+    """Internet planes plus whatever the aerial hears (the aerial wins - its positions are fresher)."""
+    st = aerial_state(cfg) if cfg.get("aerial", "auto") != "off" and not cfg.get("away") else {"live": False}
+    if not st["live"]:
+        return fetch(cfg)
+    local = fetch_local({**cfg, "local_aircraft_json": st["path"]})
+    if cfg.get("aerial") == "only":
+        return local
+    try:
+        net = fetch(cfg)
+    except Exception as e:                       # offline: the aerial carries on by itself
+        print("internet feed down, using the aerial:", e, flush=True)
+        return local
+    seen = {(a.get("hex") or "").lower() for a in local}
+    return local + [a for a in net if (a.get("hex") or "").lower() not in seen]
+
+
 def fetch_local(cfg):
     path = cfg.get("local_aircraft_json", "http://127.0.0.1/tar1090/data/aircraft.json")
     if path.startswith("http"):
@@ -623,8 +698,10 @@ def get_all():
         if not cfg["home_set"] and not cfg.get("away"):    # no home yet: nothing to look at, so don't ask the internet
             return {"ok": True, "source": src, "time": time.time(), "planes": [], "provider": "", "needs_home": True}
         try:
-            raw = {"adsblol": fetch_adsblol, "local": fetch_local,
-                   "demo": fetch_demo}[src](cfg)
+            if src == "adsblol":
+                raw = with_aerial(cfg, fetch_adsblol)
+            else:
+                raw = {"local": fetch_local, "demo": fetch_demo}[src](cfg)
             if f:
                 raw = track_followed(raw, cfg, src)
             raw, keep, tracked, areas = merge_extras(raw, cfg, src)
@@ -2615,7 +2692,7 @@ def plane_photo(hx):
 
 
 # ---------------------------------------------------------------- remote settings
-CHOICES = {"route_source": ["adsblol", "both", "off"], 
+CHOICES = {"route_source": ["adsblol", "both", "off"], "aerial": ["auto", "off", "only"],
     "board_style": ["classic", "modern", "splitflap", "led", "spotter", "rotate"],
     "plane_pictures": ["liveries", "drawn", "photos"],
     "ceiling_theme": ["glow", "radar", "stars", "real"],
@@ -3230,6 +3307,9 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(summary())
         if self.path.startswith("/api/diag"):
             return self.send_json(diagnose())
+        if self.path.startswith("/api/aerial"):
+            AERIAL["t"] = 0
+            return self.send_json(aerial_state())
         if self.path.startswith("/api/version"):
             lst = licence_state()
             return self.send_json({"version": version(), "id": UNIT_ID, "edition": edition(), "licence": lst["id"] if lst["ok"] else None})
