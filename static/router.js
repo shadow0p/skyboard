@@ -202,9 +202,10 @@ function sbWatch(cfg, isCeiling) {
         show("📡 No flight data for " + Math.round(r.data_stale_s / 60) + " min – check the Wi-Fi / internet", "#8a5a00", 0);
       } else if (bar.textContent.startsWith("📡")) { bar.style.display = "none"; bar.textContent = ""; }
       if (lastAlert === null && !r.alert) lastAlert = 0;
-      // idle clock: only after the sky has been empty for a minute, so it doesn't flicker
+      // idle clock: as soon as the sky has been empty for a few checks (9 s), so a plane flickering at the
+      // edge of the area doesn't bounce the screen back and forth
       emptyFor = r.count === 0 ? emptyFor + 3 : 0;
-      const showIdle = cfg.idle_clock !== false && emptyFor >= 60 && !cfg.follow && r.data_ok !== false;
+      const showIdle = cfg.idle_clock !== false && emptyFor >= 9 && !cfg.follow && r.data_ok !== false;
       idle.update(r);
       idle.show(showIdle);
     } catch (e) {
