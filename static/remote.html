@@ -778,6 +778,10 @@
 
 
 
+<div id="prog"><div class="pbox"><div class="pic" id="pic"><div class="pspin"></div></div><h3 id="ptitle">Downloading…</h3>
+  <div class="pmsg" id="pmsg">Keep this page open, or come back later - the SkyBoard carries on by itself.</div>
+  <div class="ptrack"><div class="pfill" id="pfill"></div></div><div class="pnum" id="pnum"></div>
+  <button class="btn wake" id="pok" style="width:100%;margin-top:16px;display:none">Done</button></div></div>
 <div id="notes"><div class="nbox"><button class="ic nx" onclick="$('notes').classList.remove('on')" aria-label="Close"><span data-ic="x"></span></button>
   <div class="step" id="nkind"></div><h3 id="ntitle"></h3><div class="nsub" id="nsub"></div><ul id="nlist"></ul>
   <button class="btn wake" id="ngo" style="width:100%;margin-top:14px"></button></div></div>
@@ -1637,18 +1641,58 @@ function showNotes(kind) {
   $("ngo").onclick = () => { $("notes").classList.remove("on"); kind === "app" ? installUpdate() : getLiveries(); };
   $("notes").classList.add("on");
 }
+// Progress pop-up for downloads the SkyBoard does itself (livery pack, software update): a bar while it
+// downloads, a spinner while it unpacks, then Complete with a button - so nobody walks away wondering.
+let progTimer = null, progRun = 0;
+function progOpen(title) {
+  $("ptitle").textContent = title; $("pic").className = "pic"; $("pic").innerHTML = '<div class="pspin"></div>';
+  $("pmsg").textContent = "Keep this page open, or come back later - the SkyBoard carries on by itself.";
+  $("pfill").style.width = "0"; $("pfill").classList.add("spin"); $("pnum").textContent = ""; $("pok").style.display = "none";
+  $("prog").classList.add("on");
+  const mb = b => (b / 1048576).toFixed(b > 104857600 ? 0 : 1);
+  clearInterval(progTimer); const run = ++progRun;
+  progTimer = setInterval(async () => {
+    try {
+      const p = await (await fetch(base(targets()[0]) + "/api/progress", { cache: "no-store" })).json();
+      if (run !== progRun) return;                    // finished while this answer was on its way
+      if (p.state === "downloading" && p.total) {
+        $("pfill").classList.remove("spin"); $("pfill").style.width = Math.min(100, p.got / p.total * 100).toFixed(1) + "%";
+        $("pnum").textContent = `${mb(p.got)} of ${mb(p.total)} MB · ${Math.round(p.got / p.total * 100)}%`;
+      } else if (p.state === "downloading") { $("pnum").textContent = mb(p.got) + " MB"; }
+      else if (p.state === "installing") { $("pfill").classList.add("spin"); $("pnum").textContent = p.msg || "Installing…"; }
+    } catch (e) {}
+  }, 800);
+}
+function progEnd(ok, title, msg, after) {
+  clearInterval(progTimer); progRun++;
+  $("pfill").classList.remove("spin"); $("pfill").style.width = ok ? "100%" : $("pfill").style.width;
+  $("pic").className = "pic " + (ok ? "ok" : "bad"); $("pic").textContent = ok ? "✓" : "!";
+  $("ptitle").textContent = title; $("pmsg").textContent = msg; $("pnum").textContent = "";
+  $("pok").textContent = ok ? "Done" : "Close"; $("pok").style.display = "";
+  $("pok").onclick = () => { $("prog").classList.remove("on"); if (after) after(); };
+}
 async function installUpdate() {
   const u = UPD.app; if (!u || !u.available) return;
   if (!confirm(`Install SkyBoard ${u.latest} on ${SEL === "all" ? "every screen" : "this screen"}? The screen restarts for a few seconds.`)) return;
   $("upmsg").textContent = "Installing…"; $("upinstall").disabled = true;
+  progOpen("Downloading SkyBoard " + u.latest);
   const done = await postAll("/api/update/online");
+  const ok = done.every(x => x.ok);
   $("upmsg").textContent = done.map(x => x.name + (x.ok ? " → v" + x.version : ": " + x.error)).join(" · ");
+  progEnd(ok, ok ? "Update complete" : "Update didn't finish",
+    ok ? `Now on version ${done[0].version || u.latest}. The screen restarts by itself in a few seconds.`
+       : done.filter(x => !x.ok).map(x => x.error).join(" · ") + " - try again in a minute.",
+    () => { loadSettings(); checkUpdates(); });
   $("upinstall").disabled = false; setTimeout(() => { loadSettings(); checkUpdates(); }, 8000);
 }
 async function getLiveries() {
   $("livget").disabled = true; $("livsync").textContent = "Downloading…";
+  progOpen("Downloading the livery pack");
   const done = await postAll("/api/liveries/sync");
-  toast(done.map(x => x.ok ? (x.off ? "Livery pack switched off" : `${x.total} livery pictures`) : x.error).join(" · "));
+  const ok = done.every(x => x.ok);
+  progEnd(ok, ok ? "Livery pack complete" : "Download didn't finish",
+    ok ? done.map(x => x.off ? "The livery pack is switched off" : `${x.total} livery pictures ready` + (x.added ? ` - ${x.added} in this pack` : "")).join(" · ") + ". The boards show them straight away."
+       : done.filter(x => !x.ok).map(x => x.error).join(" · ") + " - check the internet and try again.");
   $("livget").disabled = false; loadSettings(); checkUpdates();
 }
 function showTab(t) {

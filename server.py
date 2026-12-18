@@ -1955,6 +1955,32 @@ def liveries_manifest_url(cfg):
     return ""
 
 
+# What a download from the phone is doing right now, so the remote can show a progress bar (GET /api/progress).
+PROGRESS = {"what": "", "state": "idle", "got": 0, "total": 0, "msg": "", "t": 0}
+
+
+def progress(**kw):
+    PROGRESS.update(kw, t=time.time())
+
+
+def fetch_with_progress(url, limit, what, total=0):
+    """Download in chunks, keeping PROGRESS up to date (bytes so far and the expected size)."""
+    progress(what=what, state="downloading", got=0, total=total, msg="")
+    with urllib.request.urlopen(urllib.request.Request(url, headers=update_headers()), timeout=300) as r:
+        total = int(r.headers.get("Content-Length") or 0) or total
+        progress(total=total)
+        parts, got = [], 0
+        while True:
+            chunk = r.read(256 * 1024)
+            if not chunk:
+                break
+            parts.append(chunk); got += len(chunk)
+            if got > limit:
+                raise ValueError("Download is bigger than expected")
+            PROGRESS["got"] = got
+    return b"".join(parts)
+
+
 def sync_liveries(cfg=None, force=False, download=True):
     """Ask the SkyBoard server about the livery pack. Applies the on/off switch and blocked airlines at
     once (that's the takedown route), and downloads a newer signed pack when there is one."""
@@ -1983,9 +2009,8 @@ def sync_liveries(cfg=None, force=False, download=True):
     save()                              # the switch and blocks count even if the download below fails
     added = 0
     if download and not st["off"] and m.get("url") and (force or m.get("version") != st.get("version")):
-        req = urllib.request.Request(m["url"], headers=update_headers())
-        with urllib.request.urlopen(req, timeout=300) as r:
-            blob = r.read(200 * 1024 * 1024)
+        blob = fetch_with_progress(m["url"], 200 * 1024 * 1024, "liveries", int(m.get("size") or 0))
+        progress(state="installing", msg="Checking and unpacking the pictures")
         verify_release(blob, m, what="livery pack")
         tmp_dir = LIVERY_PACK_DIR + ".new"
         shutil.rmtree(tmp_dir, ignore_errors=True)
@@ -2589,11 +2614,11 @@ def install_online(force=False):
     m = fetch_manifest(load_config(raw=True))
     if vtuple(m["version"]) <= vtuple(version()) and not (force and edition() == "free"):
         return {"ok": True, "version": version(), "note": "Already up to date"}
-    req = urllib.request.Request(m["url"], headers=update_headers())
-    with urllib.request.urlopen(req, timeout=180) as r:
-        blob = r.read(60 * 1024 * 1024)
+    blob = fetch_with_progress(m["url"], 60 * 1024 * 1024, "update")
+    progress(state="installing", msg="Checking and installing")
     verify_release(blob, m)
     v = install_update(blob)
+    progress(state="done", msg=f"Installed v{v} - restarting")
     restart_soon()
     return {"ok": True, "version": v}
 
@@ -3139,8 +3164,11 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json({"ok": False, "error": f"Couldn't check for new liveries: {e}"})
         if self.path.startswith("/api/liveries/sync"):
             try:
-                return self.send_json(sync_liveries(force=False))
+                res = sync_liveries(force=False)
+                progress(what="liveries", state="done", msg=f"{res.get('total', 0)} livery pictures")
+                return self.send_json(res)
             except Exception as e:
+                progress(what="liveries", state="error", msg=str(e))
                 return self.send_json({"ok": False, "error": f"Livery pack check failed: {e}"})
         if self.path.startswith("/api/liveries"):
             n = int(self.headers.get("Content-Length", 0))
@@ -3175,6 +3203,7 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 return self.send_json(install_online())
             except Exception as e:
+                progress(what="update", state="error", msg=str(e))
                 return self.send_json({"ok": False, "error": str(e)})
         if self.path.startswith("/api/update"):
             n = int(self.headers.get("Content-Length", 0))
@@ -3307,6 +3336,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_json(summary())
         if self.path.startswith("/api/diag"):
             return self.send_json(diagnose())
+        if self.path.startswith("/api/progress"):
+            return self.send_json(PROGRESS)
         if self.path.startswith("/api/aerial"):
             AERIAL["t"] = 0
             return self.send_json(aerial_state())

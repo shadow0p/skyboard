@@ -110,6 +110,21 @@ body[data-profile=kids] .homebar{display:none!important}
 .upcard.on{display:block} .upcard b{display:block;font:500 18px Outfit,Inter,sans-serif;color:var(--amber)} .upcard small{display:block;color:var(--mut);margin:3px 0 10px}
 #notes{display:none;position:fixed;inset:0;z-index:80;background:rgba(3,6,12,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:flex-end;justify-content:center}
 #notes.on{display:flex}
+#prog{display:none;position:fixed;inset:0;z-index:85;background:rgba(3,6,12,.75);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px}
+#prog.on{display:flex}
+#prog .pbox{width:100%;max-width:420px;background:#0d1320;border:1px solid var(--line);border-radius:22px;padding:24px 20px;text-align:center}
+#prog h3{font:600 19px Inter,sans-serif;margin:10px 0 6px}
+#prog .pmsg{color:#a9b1c1;font-size:14px;min-height:1.3em}
+#prog .ptrack{height:10px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:18px 0 8px}
+#prog .pfill{height:100%;width:0;border-radius:99px;background:var(--amber);transition:width .4s}
+#prog .pfill.spin{width:35%!important;animation:pslide 1.2s ease-in-out infinite}
+@keyframes pslide{0%{transform:translateX(-100%)}100%{transform:translateX(290%)}}
+#prog .pnum{font:500 13px Inter,sans-serif;color:#cdd8e8;min-height:1.2em}
+#prog .pic{width:56px;height:56px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:rgba(255,195,90,.12);color:var(--amber);font-size:28px}
+#prog .pic.ok{background:rgba(80,200,120,.15);color:#5fd08a}
+#prog .pic.bad{background:rgba(230,80,80,.15);color:#ff8a80}
+#prog .pspin{width:26px;height:26px;border:3px solid rgba(255,195,90,.25);border-top-color:var(--amber);border-radius:50%;animation:wxspin .9s linear infinite}
+@keyframes wxspin{to{transform:rotate(360deg)}}
 #notes .nbox{position:relative;width:100%;max-width:520px;max-height:82vh;overflow:auto;background:#0d1320;border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:22px 20px calc(env(safe-area-inset-bottom) + 20px)}
 #notes .nx{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:#fff}
 #notes .step{font:600 11px Inter,sans-serif;letter-spacing:.22em;color:var(--amber)}
